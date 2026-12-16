@@ -47,6 +47,18 @@ Design lives in Figma, and `npm run sync` turns it into code.
    - To check the Mac sees the watch: `system_profiler SPUSBHostDataType | grep -A4 0x091e` (Garmin vendor id). Product id
      `0x0003` means it's not in MTP mode yet.
 
+## Builds: personal and public
+
+- **Personal** (repo root): `npm run sync / build`. Intervals.icu rows via the server, `.prg` in `bin/vertigowatchface.prg`.
+- **Public** (`variants/public/`, `watchface.config.json > variants.public`): Garmin data only, no server, no internet
+  permission, own app id and name, built from Figma frame `Vertigo / public / fr965` for 12 watches with 454×454 screens.
+  `npm run sync:public`, `build:public`, `preview:public`, `package:public` (makes `bin/vertigo-public.iq`, the store upload).
+- Variants share `source/`. Web-only code is annotated `(:web)` (TrainingService, Secrets, the web app class) and the
+  no-web app class `(:noweb)`; each jungle excludes one. Generated files live in `<build>/source-gen`, `<build>/resources/fonts`,
+  `<build>/resources-round-454x454/drawables`, `<build>/design`. A variant also gets a generated `manifest.xml`, `monkey.jungle`,
+  strings and launcher icon. Paths: `scripts/variant.mjs`.
+- Without web data, `restingHr` falls back to the watch's 7-day average and `weeklyMi` to the watch's weekly run distance.
+
 ## Day-to-day loop
 
 Edit in Figma → `npm run sync` → look at the preview → `npm run build` → copy to the watch.
@@ -92,8 +104,10 @@ Generator rules:
 
 ## Data sources
 
-- **Watch (live):** time, date, battery, steps, calories, distance, heart rate, temperature. Garmin also exposes complications
-  (Body Battery, sleep score, recovery time, stress, VO2 max, weekly run distance…) that could be added as keys.
+- **Watch (live):** time, date, battery, steps, calories, distance, heart rate, temperature, plus Garmin's own metrics via the
+  Complications API (`ComplicationSubscriber` permission): `bodyBattery`, `stress`, `recovery`, `trainingStatus`, `vo2max`,
+  `weeklyRun`, `intensityMin`, `floors`, `pulseOx`, `respiration`, `sunrise`, `sunset`, `notifications`, `race5k/10k/Half/Marathon`,
+  `sleepScore` (API 6.0.2: not on the 965), `bodyBatteryRing`/`bodyBatteryBar`. Code: `complicationText`/`comp` in the view.
   **HRV and today's resting HR are not available to third-party watch faces**; `UserProfile` only has the configured resting HR and a 7-day average.
 - **Intervals.icu (via `server/`):** `today`, `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`. Logic: `server/lib/summary.mjs` (tested).
   The watch's `source/TrainingService.mc` fetches `WATCH_URL` in the background every `web.refreshMinutes` (min 5) through the Garmin

@@ -139,6 +139,18 @@ Training rows fill in 5–30 minutes later, through the Garmin Connect app on yo
 
 ---
 
+## A public version for the Connect IQ Store
+
+`watchface.config.json > variants.public` is a second build that uses only Garmin's own data (Body Battery, recovery, training
+status, VO2 max, weekly run distance…), so anyone can install it with no setup. It's built from its own Figma frame
+(`Vertigo / public / fr965`) with its own app id and name:
+
+```sh
+npm run sync:public      # pull that frame
+npm run build:public     # bin/vertigo-public.prg (sideload to test)
+npm run package:public   # bin/vertigo-public.iq  -> upload at apps.garmin.com/developer
+```
+
 ## Other watches
 
 The pipeline assumes a 454×454 round screen. For another model, change `device` and `screen` in `watchface.config.json`,

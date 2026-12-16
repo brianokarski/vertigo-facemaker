@@ -7,7 +7,7 @@ import Toybox.System;
 // phone app to fetch vertigorunning.com/api/watch and hands the JSON to the app
 // (VertigoWatchFaceApp.onBackgroundData), which stores it.
 // Response: {"d":"2026-12-15","wk":"3.0/29","tm":"6MI GA","rhr":51,"hrv":58,"hs":"BAL","atl":29}
-(:background)
+(:background :web)
 class TrainingService extends System.ServiceDelegate {
 
     function initialize() {

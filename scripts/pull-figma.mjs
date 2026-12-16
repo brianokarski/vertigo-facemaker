@@ -5,15 +5,13 @@
 //   - launcher_icon.png = the `icon` frame (if it exists)
 //   - design/layout.json = every data layer anywhere in the face (position, font, color, placeholder)
 // Needs: Figma open on the file with the Labor plugin running, and pi/bb running (it hosts the bridge).
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { ALL_KEYS, ALIASES, SEGMENT_KEYS, FLAG_KEYS } from "./keys.mjs";
+import { loadConfig, root } from "./variant.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const cfg = JSON.parse(readFileSync(join(root, "watchface.config.json"), "utf8"));
-// one-off overrides, e.g. to test another frame: FIGMA_FACE="My test / fr965" npm run sync
-if (process.env.FIGMA_FACE) cfg.figma.face = cfg.figma.aod = process.env.FIGMA_FACE;
+const cfg = loadConfig();
+const OUT = cfg.out; // "." for your personal build, e.g. "variants/public" for VARIANT=public
 const BRIDGE = process.env.LABOR_BRIDGE ?? "http://127.0.0.1:3846";
 
 // Runs inside the Figma plugin. Keep it self-contained.
@@ -163,7 +161,7 @@ async function pickFile() {
   }
   const files = status.files ?? [];
   if (!files.length) throw new Error("Figma isn't connected. Open your file and run Plugins → Development → Labor.");
-  const want = process.env.FIGMA_FILE ?? cfg.figma.file;
+  const want = cfg.figma.file;
   if (files.some((f) => f.file === want)) return want;
   if (files.length === 1) {
     console.log(`  using Figma file "${files[0].file}" (no file named "${want}" is open)`);
@@ -189,7 +187,9 @@ async function main() {
   const data = body.result;
   if (typeof data === "string") throw new Error(data);
 
+  if (cfg.variant) console.log(`  variant "${cfg.variant}": frame "${cfg.figma.face}" -> ${OUT}/`);
   const write = (rel, b64) => {
+    rel = join(OUT, rel);
     const p = join(root, rel);
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, Buffer.from(b64, "base64"));
@@ -199,25 +199,26 @@ async function main() {
   write("resources-round-454x454/drawables/background.png", data.bg.png);
   if (data.icon) write("resources/drawables/launcher_icon.png", data.icon.png);
   else console.warn(`  ! no "${cfg.figma.icon}" frame; keeping the existing launcher icon`);
-  const aodPath = join(root, "resources-round-454x454/drawables/aod.png");
+  const aodPath = join(root, OUT, "resources-round-454x454/drawables/aod.png");
   if (data.aodBg) write("resources-round-454x454/drawables/aod.png", data.aodBg.png);
   else if (existsSync(aodPath)) rmSync(aodPath);
   if (data.aodBgFill) console.warn(`  ! aod "bg" fill ${data.aodBgFill} left out: in always-on, lit pixels must stay under ~10%, so the background is black`);
 
   // conditional icons (todayDone, …) -> their own PNGs
   const drawDir = "resources-round-454x454/drawables";
-  for (const f of readdirSync(join(root, drawDir))) if (/^flag_.*\.png$/.test(f)) rmSync(join(root, drawDir, f));
+  for (const f of readdirSync(join(root, OUT, drawDir))) if (/^flag_.*\.png$/.test(f)) rmSync(join(root, OUT, drawDir, f));
   for (const screen of ["active", "aod"]) {
     (data[screen]?.elements ?? []).filter((e) => e.kind === "icon").forEach((e, i) => {
-      e.file = `${drawDir}/flag_${screen}_${e.key}_${i}.png`;
+      e.file = `${drawDir}/flag_${screen}_${e.key}_${i}.png`; // relative to the build folder
       write(e.file, e.png);
       delete e.png;
     });
   }
 
   const layout = { source: { file: cfg.figma.file, page: cfg.figma.page, pulledAt: new Date().toISOString() }, active: data.active, aod: data.aod };
-  writeFileSync(join(root, "design/layout.json"), JSON.stringify(layout, null, 2) + "\n");
-  console.log(`  wrote design/layout.json (${data.active.elements.length} data layers, ${data.active.baked} baked into background${data.aod ? `; aod: ${data.aod.elements.length} data, ${data.aod.baked} baked` : "; no aod frame"})`);
+  mkdirSync(join(root, OUT, "design"), { recursive: true });
+  writeFileSync(join(root, OUT, "design/layout.json"), JSON.stringify(layout, null, 2) + "\n");
+  console.log(`  wrote ${join(OUT, "design/layout.json")} (${data.active.elements.length} data layers, ${data.active.baked} baked into background${data.aod ? `; aod: ${data.aod.elements.length} data, ${data.aod.baked} baked` : "; no aod frame"})`);
 }
 
 main().catch((e) => { console.error(`pull failed: ${e.message}`); process.exit(1); });

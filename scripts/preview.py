@@ -15,7 +15,15 @@ import urllib.request
 
 from PIL import Image, ImageChops, ImageDraw
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+# build folder: repo root, or variants/<name> for VARIANT=<name> (same layout inside)
+def _out_dir():
+    v = os.environ.get("VARIANT")
+    if not v:
+        return REPO
+    cfg = json.load(open(os.path.join(REPO, "watchface.config.json")))
+    return os.path.join(REPO, cfg["variants"][v].get("out", "variants/" + v))
+ROOT = _out_dir()
 FONT_DIR = os.path.join(ROOT, "resources/fonts")
 PROGRESS = 0.62  # arcs are drawn at this fill in the preview
 
@@ -109,7 +117,7 @@ def render(elements, bg):
 def live_values():
     """Fetch /api/watch with the token in source/Secrets.mc; map to layer keys like the watch does."""
     try:
-        src = open(os.path.join(ROOT, "source/Secrets.mc")).read()
+        src = open(os.path.join(REPO, "source/Secrets.mc")).read()
         url = re.search(r'WATCH_URL = "(.*?)"', src).group(1)
         token = re.search(r'WATCH_TOKEN = "(.*?)"', src).group(1)
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "User-Agent": "vertigo-watchface-preview"})
@@ -128,7 +136,8 @@ def live_values():
 
 def main():
     resolved = json.load(open(os.path.join(ROOT, "design/layout.resolved.json")))
-    if "--live" in sys.argv:
+    resolved.pop("usesWeb", None) if "--live" not in sys.argv else None
+    if "--live" in sys.argv and resolved.pop("usesWeb", False):
         values = live_values()
         for screen in resolved.values():
             for el in screen:
@@ -150,7 +159,7 @@ def main():
     lum = sum(px) / 255 / area * 100
     lit = sum(1 for p in px if p > 8) / area * 100
     print(f"  always-on: {lum:.1f}% luminance, {lit:.1f}% of pixels lit" + ("  ! over Garmin's 10% luminance limit; the watch will blank it" if lum >= 10 else " (limit: under 10% luminance)"))
-    print("  wrote design/preview.png, design/preview-aod.png")
+    print(f"  wrote {os.path.relpath(os.path.join(ROOT, 'design/preview.png'), REPO)}, preview-aod.png")
     if "--diff" in sys.argv:
         ref = Image.open(sys.argv[sys.argv.index("--diff") + 1]).convert("RGBA")
         diff = ImageChops.difference(active.convert("RGB"), ref.convert("RGB"))

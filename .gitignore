@@ -17,3 +17,6 @@ resources/fonts/
 
 # Labor bridge + Figma plugin (cloned by npm run setup / bridge)
 .labor/
+
+# variant builds: fonts made from commercial typefaces
+variants/*/resources/fonts/

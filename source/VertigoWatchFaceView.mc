@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
 import Toybox.Application;
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -191,6 +192,9 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
             }
         } else if (key == :batteryRing || key == :batteryBar) {
             p = System.getSystemStats().battery / 100.0f;
+        } else if (key == :bodyBatteryRing || key == :bodyBatteryBar) {
+            var bb = comp(Complications.COMPLICATION_TYPE_BODY_BATTERY);
+            p = bb instanceof Number || bb instanceof Float ? bb.toFloat() / 100.0f : 0.0f;
         }
         if (p > 1.0f) {
             p = 1.0f;
@@ -288,12 +292,16 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
             return todayWorkout();
         }
         if (key == :weeklyMi) {
-            return train("wk");
+            return (_train != null && _train["wk"] != null) ? train("wk") : weeklyRunText();
         } else if (key == :tomorrow) {
             // only valid for the day it was fetched; otherwise it'd show the wrong day's workout
             return (_train != null && todayStr().equals(_train["d"])) ? train("tm") : "--";
         } else if (key == :restingHr) {
-            return train("rhr");
+            if (_train != null && _train["rhr"] != null) {
+                return train("rhr");
+            }
+            var prof = UserProfile.getProfile();
+            return (prof has :averageRestingHeartRate) && prof.averageRestingHeartRate != null ? prof.averageRestingHeartRate.toString() : "--";
         } else if (key == :load) {
             return train("atl");
         } else if (key == :hrv) {
@@ -321,6 +329,10 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
             }
             return "--";
         }
+        var c = complicationText(key, settings);
+        if (c != null) {
+            return c;
+        }
         var info = ActivityMonitor.getInfo();
         if (key == :steps) {
             return info.steps != null ? group(info.steps) : "--";
@@ -336,6 +348,85 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
             return (info.distance / div).format("%.1f");
         }
         return "";
+    }
+
+    // Garmin's own metrics. null = not a complication key.
+    private function complicationText(key, settings as System.DeviceSettings) as String? {
+        var t = null;
+        if (key == :bodyBattery) { t = Complications.COMPLICATION_TYPE_BODY_BATTERY; }
+        else if (key == :stress) { t = Complications.COMPLICATION_TYPE_STRESS; }
+        else if (key == :vo2max) { t = Complications.COMPLICATION_TYPE_VO2MAX_RUN; }
+        else if (key == :intensityMin) { t = Complications.COMPLICATION_TYPE_INTENSITY_MINUTES; }
+        else if (key == :floors) { t = Complications.COMPLICATION_TYPE_FLOORS_CLIMBED; }
+        else if (key == :pulseOx) { t = Complications.COMPLICATION_TYPE_PULSE_OX; }
+        else if (key == :respiration) { t = Complications.COMPLICATION_TYPE_RESPIRATION_RATE; }
+        else if (key == :notifications) { t = Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT; }
+        else if (key == :sleepScore) { t = 42 as Complications.Type; } // COMPLICATION_TYPE_SLEEP_SCORE, API 6.0.2
+        if (t != null) {
+            var v = comp(t);
+            return (v instanceof Number || v instanceof Float) ? v.toNumber().toString() : "--";
+        }
+        if (key == :recovery) {
+            var v = comp(Complications.COMPLICATION_TYPE_RECOVERY_TIME); // minutes
+            return (v instanceof Number || v instanceof Float) ? ((v.toNumber() + 59) / 60).toString() : "--";
+        } else if (key == :trainingStatus) {
+            var v = comp(Complications.COMPLICATION_TYPE_TRAINING_STATUS);
+            return v != null ? v.toString() : "--";
+        } else if (key == :weeklyRun) {
+            return weeklyRunText();
+        } else if (key == :sunrise || key == :sunset) {
+            var v = comp(key == :sunrise ? Complications.COMPLICATION_TYPE_SUNRISE : Complications.COMPLICATION_TYPE_SUNSET);
+            if (!(v instanceof Number)) {
+                return "--";
+            }
+            var h = v / 3600;
+            var m = (v % 3600) / 60;
+            if (!settings.is24Hour) {
+                h = h % 12;
+                if (h == 0) {
+                    h = 12;
+                }
+            }
+            return h.toString() + ":" + m.format("%02d");
+        } else if (key == :race5k || key == :race10k || key == :raceHalf || key == :raceMarathon) {
+            var type = key == :race5k ? Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K
+                : key == :race10k ? Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K
+                : key == :raceHalf ? Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON
+                : Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON;
+            var v = comp(type); // seconds
+            if (!(v instanceof Number || v instanceof Float)) {
+                return "--";
+            }
+            var sec = v.toNumber();
+            var hh = sec / 3600;
+            var mm = (sec % 3600) / 60;
+            var ss = sec % 60;
+            return hh > 0 ? hh.toString() + ":" + mm.format("%02d") + ":" + ss.format("%02d") : mm.toString() + ":" + ss.format("%02d");
+        }
+        return null;
+    }
+
+    // Run distance this week (watch's own number), in mi or km per watch settings
+    private function weeklyRunText() as String {
+        var v = comp(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE); // meters
+        if (!(v instanceof Number || v instanceof Float)) {
+            return "--";
+        }
+        var div = System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE ? 1609.344f : 1000.0f;
+        return (v.toFloat() / div).format("%.1f");
+    }
+
+    // Current value of a native complication, or null (older watches, or no data yet)
+    private function comp(type) {
+        if (!(Toybox has :Complications)) {
+            return null;
+        }
+        try {
+            var c = Complications.getComplication(new Complications.Id(type as Complications.Type));
+            return c != null ? c.value : null;
+        } catch (e) {
+            return null;
+        }
     }
 
     // 8432 -> "8,432"

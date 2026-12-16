@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
-# Connect IQ helpers.  Usage: scripts/ciq.sh build | sim | doctor
+# Connect IQ helpers.  Usage: scripts/ciq.sh build | sim | package | doctor
+#   VARIANT=public scripts/ciq.sh build     builds variants/public (see watchface.config.json > variants)
+#   package: store upload file (.iq, all watches in the manifest, release build)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DEVICE="$(node -p 'require("./watchface.config.json").device')"
-OUT="bin/vertigowatchface.prg"
+if [[ -n "${VARIANT:-}" ]]; then
+  DIR="$(node -e 'const c=require("./watchface.config.json"); const v=(c.variants||{})[process.env.VARIANT]; if(!v){console.error("unknown VARIANT "+process.env.VARIANT); process.exit(1)} console.log(v.out||("variants/"+process.env.VARIANT))')"
+  JUNGLE="$DIR/monkey.jungle"
+  OUT="bin/vertigo-$VARIANT.prg"
+  IQ="bin/vertigo-$VARIANT.iq"
+  GEN_CHECK="$DIR/source-gen/Layout.mc"
+else
+  JUNGLE="monkey.jungle"
+  OUT="bin/vertigowatchface.prg"
+  IQ="bin/vertigowatchface.iq"
+  GEN_CHECK="source-gen/Layout.mc"
+fi
 CIQ_HOME="$HOME/Library/Application Support/Garmin/ConnectIQ"
 # Homebrew's openjdk is keg-only; use it if there's no system Java.
 if ! /usr/bin/java -version >/dev/null 2>&1 && [[ -x /opt/homebrew/opt/openjdk/bin/java ]]; then
@@ -37,11 +50,17 @@ case "${1:-build}" in
       openssl genrsa 4096 2>/dev/null | openssl pkcs8 -topk8 -nocrypt -outform DER -out developer_key
     fi
     [[ -f source/Secrets.mc ]] || node scripts/secret.mjs
-    [[ -f resources/fonts/fonts.xml && -f source/Layout.mc ]] || node scripts/gen.mjs
+    [[ -f "$GEN_CHECK" ]] || node scripts/gen.mjs
     SDK="$(sdk_dir)"
     mkdir -p bin
-    "$SDK/bin/monkeyc" -d "$DEVICE" -f monkey.jungle -o "$OUT" -y developer_key -w
+    "$SDK/bin/monkeyc" -d "$DEVICE" -f "$JUNGLE" -o "$OUT" -y developer_key -w
     echo "built $OUT"
+    ;;
+  package)
+    "$0" build >/dev/null
+    SDK="$(sdk_dir)"
+    "$SDK/bin/monkeyc" -e -r -f "$JUNGLE" -o "$IQ" -y developer_key -w
+    echo "packaged $IQ (upload this at https://apps.garmin.com/developer)"
     ;;
   sim)
     "$0" build
@@ -49,5 +68,5 @@ case "${1:-build}" in
     pgrep -f "ConnectIQ.app" >/dev/null || { open "$SDK/bin/ConnectIQ.app" 2>/dev/null || "$SDK/bin/connectiq" & sleep 4; }
     "$SDK/bin/monkeydo" "$OUT" "$DEVICE"
     ;;
-  *) echo "usage: $0 build|sim|doctor"; exit 2 ;;
+  *) echo "usage: [VARIANT=name] $0 build|sim|package|doctor"; exit 2 ;;
 esac

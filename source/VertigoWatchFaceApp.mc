@@ -5,7 +5,11 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.WatchUi;
 
-(:background)
+// Two versions of the app class; the jungle keeps one (base.excludeAnnotations = noweb | web).
+//   :web   = personal build: background fetch of training data (needs the Background permission)
+//   :noweb = public build: Garmin data only, no background code, no internet
+
+(:background :web)
 class VertigoWatchFaceApp extends Application.AppBase {
 
     function initialize() {
@@ -48,6 +52,22 @@ class VertigoWatchFaceApp extends Application.AppBase {
         } else {
             Background.registerForTemporalEvent(new Time.Duration(Secrets.REFRESH_MINUTES * 60));
         }
+    }
+
+    function onSettingsChanged() as Void {
+        WatchUi.requestUpdate();
+    }
+}
+
+(:noweb)
+class VertigoWatchFaceApp extends Application.AppBase {
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function getInitialView() as [Views] or [Views, InputDelegates] {
+        return [new VertigoWatchFaceView()];
     }
 
     function onSettingsChanged() as Void {

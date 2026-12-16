@@ -17,6 +17,12 @@
     "secret": "node scripts/secret.mjs",
     "mockup": ".venv/bin/python scripts/mockup.py",
     "test:server": "node --test server/lib/summary.test.mjs",
-    "mockup:hero": ".venv/bin/python scripts/mockup.py design/face-export.png design/mockup.jpg --photo design/mockup-bg.jpg --art design/mountain-art.png --art-height 1.3 --art-y 0.55"
+    "mockup:hero": ".venv/bin/python scripts/mockup.py design/face-export.png design/mockup.jpg --photo design/mockup-bg.jpg --art design/mountain-art.png --art-height 1.3 --art-y 0.55",
+    "package": "bash scripts/ciq.sh package",
+    "sync:public": "VARIANT=public npm run sync",
+    "preview:public": "VARIANT=public npm run preview",
+    "build:public": "VARIANT=public npm run build",
+    "sim:public": "VARIANT=public npm run sim",
+    "package:public": "VARIANT=public npm run package"
   }
 }

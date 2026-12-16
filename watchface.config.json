@@ -22,5 +22,33 @@
     "display": "design/fonts/free/ArchivoBlack-Regular.ttf",
     "text": "design/fonts/free/IBMPlexMono-Medium.ttf",
     "_note": "used when a Figma font has no file in design/fonts (display = 60px and up)"
+  },
+  "variants": {
+    "public": {
+      "_note": "Store version: Garmin data only (no server, no internet permission). VARIANT=public npm run sync | build | package",
+      "name": "Vertigo",
+      "appId": "283eeefe-b08a-4e59-800d-d4f1e48b6e45",
+      "version": "1.0.0",
+      "web": false,
+      "out": "variants/public",
+      "figma": {
+        "face": "Vertigo / public / fr965",
+        "aod": "Vertigo / public / fr965"
+      },
+      "products": [
+        "fr965",
+        "fr970",
+        "fr57047mm",
+        "venu3",
+        "venu445mm",
+        "epix2pro51mm",
+        "marq3",
+        "d2mach2",
+        "d2mach2pro",
+        "descentmk351mm",
+        "approachs7047mm",
+        "approachs7247mm"
+      ]
+    }
   }
 }

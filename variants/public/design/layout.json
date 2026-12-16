@@ -1,0 +1,563 @@
+{
+  "source": {
+    "file": "Vertigo Watchface",
+    "page": "Vertigo Facemaker",
+    "pulledAt": "2026-12-16T20:52:53.719Z"
+  },
+  "active": {
+    "name": "Vertigo / public / fr965",
+    "w": 454,
+    "h": 454,
+    "elements": [
+      {
+        "kind": "segments",
+        "key": "batteryBar",
+        "opts": {},
+        "box": {
+          "x": 13,
+          "y": 13,
+          "w": 428,
+          "h": 428
+        },
+        "segs": [
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -125.99999667608026,
+            "a2": -114.000003172339,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -110.99999967376182,
+            "a2": -98.9999993398314,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -96.00000267144338,
+            "a2": -84.00000233751295,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -80.99999883893577,
+            "a2": -68.99999850500534,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -66.00000183661733,
+            "a2": -54.0000015026869,
+            "color": "#242424"
+          }
+        ],
+        "on": "#6f6f6f",
+        "off": "#242424",
+        "placeholderOn": 4
+      },
+      {
+        "kind": "text",
+        "key": "weekday",
+        "opts": {},
+        "box": {
+          "x": 141,
+          "y": 47.498291015625,
+          "w": 172,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "WEDNESDAY"
+      },
+      {
+        "kind": "text",
+        "key": "time",
+        "opts": {},
+        "box": {
+          "x": 46.5,
+          "y": 72.821533203125,
+          "w": 361,
+          "h": 176
+        },
+        "family": "ABC Walter",
+        "style": "Neue Extrafett",
+        "size": 137,
+        "letterSpacing": -5.48,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "10:42"
+      },
+      {
+        "kind": "text",
+        "key": "date",
+        "opts": {},
+        "box": {
+          "x": 160,
+          "y": 71.821533203125,
+          "w": 134,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "OCT. 15"
+      },
+      {
+        "kind": "text",
+        "key": "weeklyRun",
+        "opts": {},
+        "box": {
+          "x": 326,
+          "y": 262.70703125,
+          "w": 77,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "34.6"
+      },
+      {
+        "kind": "text",
+        "key": "recovery",
+        "opts": {},
+        "box": {
+          "x": 345,
+          "y": 237.70703125,
+          "w": 58,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "18H"
+      },
+      {
+        "kind": "text",
+        "key": "trainingStatus",
+        "opts": {},
+        "box": {
+          "x": 212,
+          "y": 213.70703125,
+          "w": 191,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "PRODUCTIVE"
+      },
+      {
+        "kind": "text",
+        "key": "todayDone",
+        "opts": {},
+        "box": {
+          "x": 246,
+          "y": 260.70703125,
+          "w": 20,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "LEFT",
+        "textCase": "ORIGINAL",
+        "color": "#f09360",
+        "sample": "×"
+      },
+      {
+        "kind": "text",
+        "key": "bodyBattery",
+        "opts": {},
+        "box": {
+          "x": 364,
+          "y": 310.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "78"
+      },
+      {
+        "kind": "text",
+        "key": "vo2max",
+        "opts": {},
+        "box": {
+          "x": 141,
+          "y": 286.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "54"
+      },
+      {
+        "kind": "text",
+        "key": "restingHr",
+        "opts": {},
+        "box": {
+          "x": 364,
+          "y": 286.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "51"
+      },
+      {
+        "kind": "text",
+        "key": "temp",
+        "opts": {},
+        "box": {
+          "x": 249,
+          "y": 398,
+          "w": 58,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "71º"
+      }
+    ],
+    "baked": 7
+  },
+  "aod": {
+    "name": "Vertigo / public / fr965",
+    "w": 454,
+    "h": 454,
+    "elements": [
+      {
+        "kind": "segments",
+        "key": "batteryBar",
+        "opts": {},
+        "box": {
+          "x": 13,
+          "y": 13,
+          "w": 428,
+          "h": 428
+        },
+        "segs": [
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -125.99999667608026,
+            "a2": -114.000003172339,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -110.99999967376182,
+            "a2": -98.9999993398314,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -96.00000267144338,
+            "a2": -84.00000233751295,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -80.99999883893577,
+            "a2": -68.99999850500534,
+            "color": "#6f6f6f"
+          },
+          {
+            "cx": 227,
+            "cy": 227,
+            "r": 214,
+            "width": 6,
+            "a1": -66.00000183661733,
+            "a2": -54.0000015026869,
+            "color": "#242424"
+          }
+        ],
+        "on": "#6f6f6f",
+        "off": "#242424",
+        "placeholderOn": 4
+      },
+      {
+        "kind": "text",
+        "key": "weekday",
+        "opts": {},
+        "box": {
+          "x": 141,
+          "y": 47.498291015625,
+          "w": 172,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "WEDNESDAY"
+      },
+      {
+        "kind": "text",
+        "key": "time",
+        "opts": {},
+        "box": {
+          "x": 46.5,
+          "y": 72.821533203125,
+          "w": 361,
+          "h": 176
+        },
+        "family": "ABC Walter",
+        "style": "Neue Extrafett",
+        "size": 137,
+        "letterSpacing": -5.48,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "10:42"
+      },
+      {
+        "kind": "text",
+        "key": "date",
+        "opts": {},
+        "box": {
+          "x": 160,
+          "y": 71.821533203125,
+          "w": 134,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "OCT. 15"
+      },
+      {
+        "kind": "text",
+        "key": "weeklyRun",
+        "opts": {},
+        "box": {
+          "x": 326,
+          "y": 262.70703125,
+          "w": 77,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "34.6"
+      },
+      {
+        "kind": "text",
+        "key": "recovery",
+        "opts": {},
+        "box": {
+          "x": 345,
+          "y": 237.70703125,
+          "w": 58,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "18H"
+      },
+      {
+        "kind": "text",
+        "key": "trainingStatus",
+        "opts": {},
+        "box": {
+          "x": 212,
+          "y": 213.70703125,
+          "w": 191,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "PRODUCTIVE"
+      },
+      {
+        "kind": "text",
+        "key": "todayDone",
+        "opts": {},
+        "box": {
+          "x": 246,
+          "y": 260.70703125,
+          "w": 20,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "LEFT",
+        "textCase": "ORIGINAL",
+        "color": "#f09360",
+        "sample": "×"
+      },
+      {
+        "kind": "text",
+        "key": "bodyBattery",
+        "opts": {},
+        "box": {
+          "x": 364,
+          "y": 310.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "78"
+      },
+      {
+        "kind": "text",
+        "key": "vo2max",
+        "opts": {},
+        "box": {
+          "x": 141,
+          "y": 286.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "54"
+      },
+      {
+        "kind": "text",
+        "key": "restingHr",
+        "opts": {},
+        "box": {
+          "x": 364,
+          "y": 286.6767578125,
+          "w": 39,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "RIGHT",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "51"
+      },
+      {
+        "kind": "text",
+        "key": "temp",
+        "opts": {},
+        "box": {
+          "x": 249,
+          "y": 398,
+          "w": 58,
+          "h": 37
+        },
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "CENTER",
+        "textCase": "ORIGINAL",
+        "color": "#6f6f6f",
+        "sample": "71º"
+      }
+    ],
+    "baked": 7
+  }
+}
