@@ -14,3 +14,6 @@ source/Secrets.mc
 design/fonts/*
 !design/fonts/free/
 resources/fonts/
+
+# Labor bridge + Figma plugin (cloned by npm run setup / bridge)
+.labor/

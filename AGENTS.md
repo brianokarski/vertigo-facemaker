@@ -1,93 +1,126 @@
-# Vertigo Facemaker: agent notes
+# Vertigo Facemaker: agent guide
 
-Public repo: https://github.com/brianokarski/vertigo-facemaker. Never commit `developer_key`, `.env`, `source/Secrets.mc` or
-commercial fonts (all gitignored). Missing fonts fall back to `design/fonts/free/` (see `fallbackFonts` in the config).
-Training data for other users comes from `server/` (standalone Vercel function, `.env` → `npm run secret`).
-`npm run mockup FACE.png BG.jpg OUT.jpg` makes the all-black 965 hero image (`design/mockup.jpg`).
+You're an AI agent helping someone build a **Garmin watch face from a Figma design** with this repo.
+Repo: https://github.com/brianokarski/vertigo-facemaker. Read this file first, then follow **Onboarding** step by step.
 
-A Garmin Connect IQ watch face for the **Forerunner 965** (454×454 round AMOLED, device id `fr965`).
-It's designed in **Figma** and synced into code by scripts. Brian works in **bb**, running Claude through **pi**,
-with the **Labor** Figma plugin (`labor_*` tools, bridge on `127.0.0.1:3846`).
+Output: a Connect IQ watch face (`bin/vertigowatchface.prg`) for the **Forerunner 965** (454×454 round AMOLED, device id `fr965`).
+Design lives in Figma, and `npm run sync` turns it into code.
 
-## Where the design lives
+## Ground rules
 
-- Figma file **"Vertigo"**, page **"Watch Faces"**. Names are set in `watchface.config.json`.
-- Frame **`Vertigo / fr965`** (454×454). **Any text or ellipse layer named with a data key, anywhere in the face**
-  (`time`, `date`, `weeklyMi`, `stepsRing` …), is redrawn by the watch. A `live` frame is just a convention.
-  A **group** named `batteryBar`/`stepsBar` holding stroke-only ellipse arcs is a segmented gauge: segments fill clockwise,
-  the first segment's color is "on" and the last segment's is "off". **Every other layer (labels, illustrations, icons) is baked into `background.png`.** Full key list: `design/KEYS.md` (generated from `scripts/keys.mjs`).
-- **Current setup: one black frame, `Vertigo / fr965`, drives both screens** (`watchface.config.json`: `face` and `aod` are the
-  same name). `Vertigo / fr965 / grey` is the earlier grey version, kept as an alternative: swap the frame names (and set `aod` back
-  to a separate frame) to use it again.
-- A separate always-on frame (`figma.aod`) is optional: Same rules (data layers redrawn, the rest baked into `aod.png`),
-  but its `bg` frame is always left out: Garmin blanks always-on screens using ≥10% of screen **luminance** (fr965 rule).
-  `npm run preview` prints the luminance (currently 6.5%). The watch shifts always-on content a few px each minute.
-  Without this frame, always-on shows just the time in grey.
-- Frame **`icon`** (optional, 65×65): the launcher icon. Without it the existing PNG is kept.
+- **Never commit or print secrets:** `developer_key`, `.env`, `source/Secrets.mc` (all gitignored). Never commit commercial fonts
+  (`design/fonts/*` is gitignored except `design/fonts/free/`).
+- **Human-only steps** are marked 👤 below. Explain exactly what to click, then wait for the user to confirm. Don't pretend to do them.
+- **Ask before** deploying anything to the user's accounts (Vercel), installing things beyond `npm run setup`, or changing their Figma file.
+- **Show, don't tell:** after a sync, look at `design/preview.png` (and the simulator if possible) and show it to the user.
+- If the user isn't on a Forerunner 965, read "Other watches" in README.md before starting.
 
-Rules the generator relies on:
-- Data text layers: one font, size and color per layer, single line, whole-number font size.
-- `number` keys keep the text around the digits as a fixed prefix/suffix (`71º`, `51 BPM`).
-- Date keys (`date`, `weekday`, `month`, `day`) copy the placeholder's format: `WEDNESDAY` → full weekday,
-  `OCT. 15` → short month + "." + day, `Mon 15` → short weekday + day. No dot for "May".
-- ALL CAPS placeholder → uppercase output. Horizontal alignment sets which edge stays fixed as values change width.
-- Ellipses (stroke only) named `stepsRing`/`batteryRing` become progress arcs; their Figma start angle is kept;
-  `sweep=270` in the name makes a partial gauge.
-- Every font used by a data layer must be mapped in `watchface.config.json > fonts`
-  (key `"<Figma family> / <Figma style>"`, e.g. `"ABC Simon Mono / Medium"`). Files go in `design/fonts/`.
+## Onboarding (new user)
 
-## Training data (web)
+1. **Clone and set up.** `git clone https://github.com/brianokarski/vertigo-facemaker && cd vertigo-facemaker && npm run setup`
+   (macOS). It installs Java, OpenMTP, Python packages, the Connect IQ SDK, the SDK Manager and the Labor bridge (into `.labor/`),
+   skips anything already installed, and ends with a "Your turn" list. Not on macOS? Follow README.md by hand.
+2. 👤 **Garmin device files.** The user opens `SdkManager.app`, signs in with their Garmin account, Devices → downloads
+   **Forerunner 965** (it may grab every device; they can quit once fr965 is there). Check with `npm run doctor`.
+3. 👤 **Figma.** In Figma desktop:
+   - Plugins → Development → **Import plugin from manifest…** → `<repo>/.labor/figma-plugin/manifest.json` (once).
+   - Import `design/Vertigo Facemaker.fig` (drag it into Figma's file browser), or use their own file with a 454×454 frame named `Vertigo / fr965`.
+   - Open that file, run **Plugins → Development → Labor**, and keep the plugin window open.
+4. **Bridge.** If your harness doesn't already run the Labor bridge (Claude Code / pi with the `figma-labor` plugin do),
+   start it in the background: `npm run bridge &`. Check: `npm run figma` should list their file with `"plugin":"connected"`.
+5. **Sync.** `npm run sync`, then show `design/preview.png`. Read the warnings:
+   - "using free fallback": the Figma fonts aren't in `design/fonts/`. The Vertigo design uses ABC Walter + ABC Simon Mono
+     (commercial, Dinamo). Ask if they own them; if so, copy the files into `design/fonts/` and map them in
+     `watchface.config.json > fonts` (key `"<Figma family> / <Figma style>"`, e.g. `"ABC Simon Mono / Medium"`). Otherwise the free fallbacks are fine.
+   - Always-on luminance ≥ 10%: Garmin will blank it. Suggest dimming or removing elements.
+6. **Training data (optional, ask first).** Only if they use Intervals.icu. Walk them through `server/README.md`: they get their API key
+   and athlete ID (👤), you deploy `server/` with `npx vercel` (they may need to log in, 👤), set env vars, test with curl, then
+   `cp .env.example .env`, fill `WATCH_URL`/`WATCH_TOKEN`, `npm run secret`. Skipping is fine; those rows show `--`.
+7. **Build and test.** `npm run build` (creates their signing key on first run; tell them to keep `developer_key` safe).
+   `npm run sim` opens Garmin's simulator; Settings → Display Mode → Always-On shows the always-on screen.
+8. 👤 **Install on the watch.**
+   - Watch: Settings → System → **USB Mode → MTP**.
+   - Plug the watch **directly** into the Mac with a Garmin data cable (display/hub ports often only charge).
+   - Open **OpenMTP** → watch side → **GARMIN/APPS** → drag in `bin/vertigowatchface.prg` → unplug.
+   - On the watch: hold the middle-left button on the face (or Settings → Watch Face) → **Vertigo**.
+   - The `.prg` disappears from APPS after install (normal). To update later, drag in the new build the same way.
+   - To check the Mac sees the watch: `system_profiler SPUSBHostDataType | grep -A4 0x091e` (Garmin vendor id). Product id
+     `0x0003` means it's not in MTP mode yet.
 
-`weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load` come from **`https://www.vertigorunning.com/api/watch`**
-(repo `../vertigo-sport-training`, `src/app/api/watch/route.ts` + `src/lib/watch/summary.ts`, with tests). It reads Intervals.icu:
-- `wk` "3.0/29": run miles (Run/TrailRun/VirtualRun) Monday→today / planned run miles Mon→Sun.
-- `tm` "6MI GA": tomorrow's planned run (distance + tag from the name), else first other workout (CLIMB, LIFT), else REST.
-  Vitamin-D lamp entries are ignored.
-- `rhr`, `hrv` (last night), `atl` (Intervals fatigue), `hs`: our HRV status. 7-day average vs baseline (mean ± max(SD, 5%) of the
-  prior ~8 weeks), giving BAL, LOW or HIGH.
-- Auth: `Authorization: Bearer <token>`, token = HMAC-SHA256(MCP_SHARED_SECRET, "vertigo-watch-v1"), first 32 hex chars.
-  `npm run secret` writes it into `source/Secrets.mc` (gitignored) from the site's `.env.local`.
+## Day-to-day loop
 
-On the watch: `source/TrainingService.mc` (background, every `web.refreshMinutes`, min 5) → Garmin Connect phone app →
-endpoint → `VertigoWatchFaceApp.onBackgroundData` → `Application.Storage["train"]` → the view. `tomorrow` shows `--` if the
-stored data isn't from today. Everything shows `--` until the first fetch succeeds (needs the phone nearby).
-Sideloaded apps can't use phone-side settings, which is why the token is compiled in.
-
-## Pipeline
+Edit in Figma → `npm run sync` → look at the preview → `npm run build` → copy to the watch.
 
 ```
-npm run sync     # Figma -> background.png + design/layout.json -> bitmap fonts + source/Layout.mc -> design/preview.png (live numbers)
-npm run preview  # re-render design/preview.png from current files (no Figma needed)
-npm run secret   # write source/Secrets.mc (watch token)
-npm run doctor   # check Java / Connect IQ SDK / fr965 device / signing key
-npm run build    # monkeyc -> bin/vertigowatchface.prg
-npm run sim      # build + run in the Connect IQ simulator
+npm run setup    # one-time installs (idempotent)
+npm run bridge   # Labor bridge on 127.0.0.1:3846 (foreground); `npm run figma` shows status
+npm run sync     # Figma -> background.png + design/layout.json -> bitmap fonts + source/Layout.mc -> design/preview.png
+npm run preview  # re-render the preview from current files (no Figma needed)
+npm run secret   # .env -> source/Secrets.mc (watch URL + token)
+npm run doctor   # check Java / SDK / device / signing key
+npm run build    # bin/vertigowatchface.prg
+npm run sim      # build + Garmin simulator
+npm run mockup FACE.png BG.jpg OUT.jpg   # all-black 965 hero image (needs the fr965 device files)
+npm run test:server
 ```
 
-- `scripts/pull-figma.mjs` POSTs a plugin script to the Labor bridge (`/command`, `run_script`, target = file name). It hides data
-  layers, exports the face as the background, and restores them. It needs bb/pi running (it hosts the bridge) and the Labor plugin open.
-- `scripts/gen.mjs` writes **generated** files: `source/Layout.mc`, `resources/fonts/*`, `design/layout.resolved.json`, `design/KEYS.md`.
-  Never hand-edit them.
-- `scripts/make_fonts.py`: fonts → BMFont `.fnt` + **8-bit grayscale** `.png` (RGBA atlases lose anti-aliasing in Garmin's
-  compiler and render bold/jagged) (Pillow + fontTools in `.venv`, created automatically). Line metrics follow the
-  font's `hhea` table, the same as Figma's auto line height, so text lands where Figma shows it.
-- `scripts/preview.py`: draws the face the way the watch does. `--live` uses real training numbers, `--diff figma.png` compares against
-  a Figma export. Show the preview inline to Brian before calling a design change done.
-- **New data key**: add it to `scripts/keys.mjs` (charset + kind + source), handle it in `valueFor` in `VertigoWatchFaceView.mc`, and for web
-  data add it to the site's `summary.ts` + tests and to `live_values()` in `preview.py`.
+## How the design maps to the watch
 
-## Setup state / gotchas
+- Frame **`Vertigo / fr965`** (454×454) = the face. Names are set in `watchface.config.json` (`figma.file`, `face`, `aod`, `icon`).
+  If `figma.file` isn't open but exactly one Figma file is, the sync uses that one. The page doesn't matter.
+- **Any text or ellipse layer named with a data key, anywhere in the frame,** is redrawn by the watch. Key list: `design/KEYS.md`
+  (generated from `scripts/keys.mjs`). **Every other layer is baked into `background.png`.**
+- A **group** named `batteryBar`/`stepsBar` holding stroke-only ellipse arcs = segmented gauge (fills clockwise; first segment's color
+  = on, last = off). Stroke-only ellipses named `stepsRing`/`batteryRing` = progress rings (`sweep=270` in the name for a partial gauge).
+- **Always-on** (`figma.aod`): currently the same frame as the face. Its `bg` child frame is dropped (black) and the rest is baked
+  into `aod.png`. Garmin blanks always-on screens using ≥ 10% of screen luminance; `npm run preview` prints it. Content shifts a
+  few px each minute for burn-in.
+- Optional frame **`icon`** (65×65) = launcher icon.
+- Frame names must be unique on the page (the sync refuses duplicates). Rename old versions, e.g. `Vertigo / fr965 / grey`.
 
-- Installed here: Homebrew `openjdk` (keg-only; `scripts/ciq.sh` adds it to PATH), Connect IQ SDK 9.3.1 in
-  `~/Library/Application Support/Garmin/ConnectIQ/Sdks/`, SDK Manager in `~/Applications/SdkManager.app`.
-- fr965 device files are downloaded (SdkManager, Brian's login). `npm run build` works.
-- Testing in the simulator: `npm run sim`. Settings → Display Mode → Always-On switches to the always-on screen. Background web
-  fetches work in the simulator. To screenshot it, get the window id with CGWindowListCopyWindowInfo, then `screencapture -l <id>`.
-- Other frames on the page must not reuse the face/aod names (the sync refuses). Old versions: rename them, e.g. `… / swirl (old)`.
-- Chat previews: `::inline-vis` only takes .html/.md. Show `design/preview.html` (wraps `design/simulator.png`), not the PNG.
-- `Gregorian.info` returns short names ("Wed") even with FORMAT_LONG, so full names come from tables in the view (English only).
-- In Figma's Plugin API, the Walter font is family `"ABC Walter"`, style `"Neue Extrafett"`.
-- `design/fonts/ABCWalterAlte-Roentgentherapie-Trial.otf` is a **trial** font; don't ship it.
-- `developer_key` is the private signing key (DER). Keep it.
-- Sideloading: copy `bin/vertigowatchface.prg` to `GARMIN/APPS/` on the watch. macOS needs an MTP app (`brew install --cask openmtp`).
-- `bin/old/` has the February builds made before this pipeline.
+Generator rules:
+- Data text layers: one font, size and color per layer, single line, **whole-number font sizes** (the sync warns and rounds).
+- `number` keys keep the text around the digits (`71º`, `51 BPM`). Date keys copy the placeholder format: `WEDNESDAY` → full weekday,
+  `OCT. 15` → short month + "." + day (no dot for "May"), `Mon 15` → short weekday + day. ALL CAPS placeholder → uppercase.
+- Horizontal alignment sets which edge stays fixed as values change width.
+- Fonts: mapped in `watchface.config.json > fonts`; missing ones fall back to `fallbackFonts` (Archivo Black ≥ 60px, IBM Plex Mono otherwise).
+
+## Data sources
+
+- **Watch (live):** time, date, battery, steps, calories, distance, heart rate, temperature. Garmin also exposes complications
+  (Body Battery, sleep score, recovery time, stress, VO2 max, weekly run distance…) that could be added as keys.
+  **HRV and today's resting HR are not available to third-party watch faces**; `UserProfile` only has the configured resting HR and a 7-day average.
+- **Intervals.icu (via `server/`):** `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`. Logic: `server/lib/summary.mjs` (tested).
+  The watch's `source/TrainingService.mc` fetches `WATCH_URL` in the background every `web.refreshMinutes` (min 5) through the Garmin
+  Connect phone app and stores it in `Application.Storage["train"]`. `tomorrow` shows `--` if the stored data isn't from today.
+  Sideloaded apps can't use phone-side settings, which is why the URL and token are compiled in (`source/Secrets.mc`).
+
+## Code map
+
+- `scripts/pull-figma.mjs`: sends a plugin script to the Labor bridge (`POST /command`, `run_script`). Hides data layers, exports the
+  frame as the background, restores them, and writes `design/layout.json`.
+- `scripts/gen.mjs`: **generated** files: `source/Layout.mc`, `resources/fonts/*`, `design/layout.resolved.json`, `design/KEYS.md`,
+  drawables.xml. Never hand-edit them.
+- `scripts/make_fonts.py`: fonts → BMFont `.fnt` + **8-bit grayscale** `.png`. RGBA atlases lose anti-aliasing in Garmin's compiler
+  and look bold. Line metrics follow the font's `hhea` table, like Figma's auto line height, so text lands where Figma shows it.
+- `scripts/preview.py`: renders like the watch (`--live` uses real training numbers, `--diff figma.png` compares).
+- `source/VertigoWatchFaceView.mc`: turns keys into values (`valueFor`, `progressFor`, `formatDate`), draws text, arcs and segments.
+- **Adding a data key:** `scripts/keys.mjs` (charset, kind, source) → `valueFor` in the view; for web data also `server/lib/summary.mjs`
+  (+ test) and `live_values()` in `preview.py`.
+
+## Gotchas
+
+- `Gregorian.info` returns short names ("Wed") even with FORMAT_LONG; full names come from tables in the view (English only).
+- In Figma's Plugin API, ABC Walter's family is `"ABC Walter"` and style `"Neue Extrafett"`.
+- Simulator screenshot (macOS): get the window id via `CGWindowListCopyWindowInfo` (Swift), then `screencapture -l <id>`.
+  The display mode menu is under Settings → Display Mode.
+- Homebrew `openjdk` is keg-only; `scripts/ciq.sh` adds it to PATH.
+
+## Original author's setup (Brian)
+
+Only applies on Brian's machine. Brian works in **bb** (Claude through **pi**) with Labor tools, in Figma file **"Vertigo"**, page
+"Watch Faces". His training data comes from `https://www.vertigorunning.com/api/watch` (repo `../vertigo-sport-training`,
+`src/app/api/watch/route.ts`, `src/lib/watch/summary.ts`). `npm run secret` derives his token from that repo's `.env.local`
+(HMAC-SHA256(MCP_SHARED_SECRET, "vertigo-watch-v1")[:32]) when there's no `.env`. In bb chat, `::inline-vis` only takes .html/.md:
+show `design/preview.html` / `design/mockup.html`, not PNGs. `design/fonts/ABCWalterAlte-Roentgentherapie-Trial.otf` is a trial
+font; don't ship it.

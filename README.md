@@ -15,6 +15,20 @@ Figma ──(Labor plugin)──▶ npm run sync ──▶ background.png + bitm
                                                                   Intervals.icu ──▶ your server ──▶ phone ──▶ watch
 ```
 
+## Set it up with an AI agent (easiest)
+
+Paste this into Claude Code, Codex, Cursor or any coding agent that can run commands on your Mac:
+
+```text
+Help me make my own Garmin watch face with https://github.com/brianokarski/vertigo-facemaker
+Clone it, read AGENTS.md, and walk me through the onboarding step by step.
+Do the installs and commands yourself; tell me exactly what to click when it needs me (Garmin login, Figma, plugging in the watch).
+My watch: Forerunner 965. Intervals.icu for training data: yes/no.
+```
+
+The agent runs the setup, and you'll only need to do the parts that need a human: sign in to Garmin's SDK Manager, two clicks
+in Figma, and plug in the watch. Or do it all by hand below.
+
 ---
 
 ## What you need
@@ -22,8 +36,7 @@ Figma ──(Labor plugin)──▶ npm run sync ──▶ background.png + bitm
 - A Mac (these steps are macOS; Windows/Linux work with small changes)
 - **Figma desktop**
 - A **Garmin account** (to download the watch's developer files)
-- **Node 20+** and **Python 3**
-- **Claude Code** or **pi** with the [figma-labor](https://github.com/brianokarski/pi-figma-labor) plugin, which lets the scripts read your Figma file
+- **Node 20+**, **Python 3** and [Homebrew](https://brew.sh)
 - Optional: an **Intervals.icu** account for training data
 
 ## 1. Get the project
@@ -33,27 +46,27 @@ git clone https://github.com/brianokarski/vertigo-facemaker.git
 cd vertigo-facemaker
 ```
 
-## 2. Install the Garmin tools (once)
+## 2. Install everything (once)
 
 ```sh
-brew install openjdk            # Java, for Garmin's compiler
-brew install --cask openmtp     # for copying the face onto the watch
+npm run setup
 ```
 
-1. Download the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/), open it and **sign in with your Garmin account**.
-2. Download the latest **SDK** and set it as current.
-3. Under **Devices**, download your watch (**Forerunner 965**). It may download every device; you can quit once yours is in.
-4. Check: `npm run doctor`
+This installs Java, OpenMTP, the Python packages, Garmin's Connect IQ SDK, the SDK Manager and the Figma bridge, skipping anything
+you already have. Then:
+
+1. Open **SdkManager** (in `~/Applications`), **sign in with your Garmin account**, and under **Devices** download your watch
+   (**Forerunner 965**). It may download every device; quit once yours is in.
+2. Check: `npm run doctor`
 
 ## 3. Open the design in Figma
 
-1. In Figma, import [`design/Vertigo Facemaker.fig`](design/) (File → Import, or drag it into the file browser).
-2. Install the Labor plugin and its local bridge:
-   - **Claude Code:** `claude plugin marketplace add brianokarski/pi-figma-labor` then `claude plugin install figma-labor@pi-figma-labor`
-   - **pi:** `pi install https://github.com/brianokarski/pi-figma-labor`
-3. In Figma desktop: **Plugins → Development → Import plugin from manifest…** and pick `figma-plugin/manifest.json` from the pi-figma-labor repo
-   (`git clone https://github.com/brianokarski/pi-figma-labor` if you don't have it).
-4. Keep Claude Code / pi running (it hosts the bridge), and in your Figma file run **Plugins → Development → Labor**. Leave its window open.
+1. In Figma, import [`design/Vertigo Facemaker.fig`](design/) (drag it into Figma's file browser).
+2. In Figma desktop: **Plugins → Development → Import plugin from manifest…** and pick `.labor/figma-plugin/manifest.json`
+   in this folder (`npm run setup` downloaded it). Once only.
+3. Start the bridge that connects Figma to the scripts, and leave it running: `npm run bridge`
+   (skip this if you use Claude Code or pi with the [figma-labor](https://github.com/brianokarski/pi-figma-labor) plugin; they start it).
+4. In your Figma file run **Plugins → Development → Labor** and leave its window open. `npm run figma` should show it connected.
 
 ## 4. Design
 
@@ -140,13 +153,13 @@ which is why those come from Intervals.icu.
 ```
 watchface.config.json   Figma file/frame names, font mapping, server refresh
 design/                 .fig file, fonts, layout.json (from Figma), previews, mockup, KEYS.md
-scripts/                pull-figma, gen (fonts + Layout.mc), make_fonts, preview, mockup, secret, ciq (build/sim)
+scripts/                setup, bridge, pull-figma, gen (fonts + Layout.mc), make_fonts, preview, mockup, secret, ciq (build/sim)
 source/                 watch code (Monkey C). Layout.mc is generated
 server/                 optional Intervals.icu → watch server
 AGENTS.md               notes for AI agents working on this repo
 ```
 
-Using an AI agent (Claude Code, pi)? Point it at [AGENTS.md](AGENTS.md) and say "sync the watch face and build it".
+Using an AI agent? It reads [AGENTS.md](AGENTS.md). After setup, just say "sync the watch face and build it".
 
 ## Credits
 

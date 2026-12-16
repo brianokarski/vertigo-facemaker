@@ -4,6 +4,9 @@
   "type": "module",
   "description": "Design a Garmin watch face in Figma, sync it to code, and put it on your watch. Built for the Forerunner 965.",
   "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "bridge": "bash scripts/bridge.sh",
+    "figma": "curl -sf http://127.0.0.1:3846/status || echo \"bridge not running: npm run bridge\"",
     "pull": "node scripts/pull-figma.mjs",
     "gen": "node scripts/gen.mjs",
     "preview": "node scripts/gen.mjs >/dev/null && .venv/bin/python scripts/preview.py --live",
