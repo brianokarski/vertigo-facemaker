@@ -1,0 +1,18 @@
+{
+  "name": "vertigo-facemaker",
+  "private": true,
+  "type": "module",
+  "description": "Design a Garmin watch face in Figma, sync it to code, and put it on your watch. Built for the Forerunner 965.",
+  "scripts": {
+    "pull": "node scripts/pull-figma.mjs",
+    "gen": "node scripts/gen.mjs",
+    "preview": "node scripts/gen.mjs >/dev/null && .venv/bin/python scripts/preview.py --live",
+    "sync": "node scripts/pull-figma.mjs && node scripts/gen.mjs && .venv/bin/python scripts/preview.py --live",
+    "doctor": "bash scripts/ciq.sh doctor",
+    "build": "bash scripts/ciq.sh build",
+    "sim": "bash scripts/ciq.sh sim",
+    "secret": "node scripts/secret.mjs",
+    "mockup": ".venv/bin/python scripts/mockup.py",
+    "test:server": "node --test server/lib/summary.test.mjs"
+  }
+}

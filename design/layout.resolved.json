@@ -1,0 +1,388 @@
+{
+  "active": [
+    {
+      "kind": "text",
+      "key": "time",
+      "sample": "10:42",
+      "x": 227,
+      "y": 73,
+      "font": "F0_WalterNeueExtrafett137",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "weekday",
+      "sample": "WEDNESDAY",
+      "x": 227,
+      "y": 47,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": [
+        ":wdl"
+      ],
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "date",
+      "sample": "OCT. 15",
+      "x": 227,
+      "y": 72,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": [
+        ":mo",
+        ". ",
+        ":d"
+      ],
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "tomorrow",
+      "sample": "6MI EZ",
+      "x": 403,
+      "y": 238,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "weeklyMi",
+      "sample": "3.4/35",
+      "x": 403,
+      "y": 213,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "restingHr",
+      "sample": "51",
+      "x": 403,
+      "y": 262,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "hrv",
+      "sample": "66/BAL",
+      "x": 403,
+      "y": 286,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "load",
+      "sample": "21",
+      "x": 403,
+      "y": 311,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "segments",
+      "key": "batteryBar",
+      "on": "#6f6f6f",
+      "off": "#242424",
+      "placeholderOn": 4,
+      "segs": [
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 126,
+          "g2": 114,
+          "a1": -125.99999667608026,
+          "a2": -114.000003172339
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 111,
+          "g2": 99,
+          "a1": -110.99999967376182,
+          "a2": -98.9999993398314
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 96,
+          "g2": 84,
+          "a1": -96.00000267144338,
+          "a2": -84.00000233751295
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 81,
+          "g2": 69,
+          "a1": -80.99999883893577,
+          "a2": -68.99999850500534
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 66,
+          "g2": 54,
+          "a1": -66.00000183661733,
+          "a2": -54.0000015026869
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "key": "temp",
+      "sample": "71º",
+      "x": 270,
+      "y": 399,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "º",
+      "fmt": null,
+      "case": ""
+    }
+  ],
+  "aod": [
+    {
+      "kind": "text",
+      "key": "time",
+      "sample": "10:42",
+      "x": 227,
+      "y": 73,
+      "font": "F0_WalterNeueExtrafett137",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "weekday",
+      "sample": "WEDNESDAY",
+      "x": 227,
+      "y": 47,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": [
+        ":wdl"
+      ],
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "date",
+      "sample": "OCT. 15",
+      "x": 227,
+      "y": 72,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": [
+        ":mo",
+        ". ",
+        ":d"
+      ],
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "tomorrow",
+      "sample": "6MI EZ",
+      "x": 403,
+      "y": 238,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "weeklyMi",
+      "sample": "3.4/35",
+      "x": 403,
+      "y": 213,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "restingHr",
+      "sample": "51",
+      "x": 403,
+      "y": 262,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "text",
+      "key": "hrv",
+      "sample": "66/BAL",
+      "x": 403,
+      "y": 286,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": "upper"
+    },
+    {
+      "kind": "text",
+      "key": "load",
+      "sample": "21",
+      "x": 403,
+      "y": 311,
+      "font": "F1_SimonMonoMedium28",
+      "just": "RIGHT",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "",
+      "fmt": null,
+      "case": ""
+    },
+    {
+      "kind": "segments",
+      "key": "batteryBar",
+      "on": "#6f6f6f",
+      "off": "#242424",
+      "placeholderOn": 4,
+      "segs": [
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 126,
+          "g2": 114,
+          "a1": -125.99999667608026,
+          "a2": -114.000003172339
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 111,
+          "g2": 99,
+          "a1": -110.99999967376182,
+          "a2": -98.9999993398314
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 96,
+          "g2": 84,
+          "a1": -96.00000267144338,
+          "a2": -84.00000233751295
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 81,
+          "g2": 69,
+          "a1": -80.99999883893577,
+          "a2": -68.99999850500534
+        },
+        {
+          "x": 227,
+          "y": 227,
+          "r": 214,
+          "w": 6,
+          "g1": 66,
+          "g2": 54,
+          "a1": -66.00000183661733,
+          "a2": -54.0000015026869
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "key": "temp",
+      "sample": "71º",
+      "x": 270,
+      "y": 399,
+      "font": "F1_SimonMonoMedium28",
+      "just": "CENTER",
+      "color": "#6f6f6f",
+      "pre": "",
+      "suf": "º",
+      "fmt": null,
+      "case": ""
+    }
+  ]
+}

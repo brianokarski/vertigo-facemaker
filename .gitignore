@@ -1,0 +1,16 @@
+.venv/
+node_modules/
+bin/
+.DS_Store
+design/preview-diff.png
+
+# private: never publish
+.env
+developer_key
+source/Secrets.mc
+
+# commercial fonts (and bitmap fonts made from them) can't be redistributed.
+# Free fallbacks in design/fonts/free/ are used when these are missing.
+design/fonts/*
+!design/fonts/free/
+resources/fonts/
