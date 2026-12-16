@@ -5,13 +5,15 @@
 //   - launcher_icon.png = the `icon` frame (if it exists)
 //   - design/layout.json = every data layer anywhere in the face (position, font, color, placeholder)
 // Needs: Figma open on the file with the Labor plugin running, and pi/bb running (it hosts the bridge).
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALL_KEYS, ALIASES, SEGMENT_KEYS } from "./keys.mjs";
+import { ALL_KEYS, ALIASES, SEGMENT_KEYS, FLAG_KEYS } from "./keys.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(readFileSync(join(root, "watchface.config.json"), "utf8"));
+// one-off overrides, e.g. to test another frame: FIGMA_FACE="My test / fr965" npm run sync
+if (process.env.FIGMA_FACE) cfg.figma.face = cfg.figma.aod = process.env.FIGMA_FACE;
 const BRIDGE = process.env.LABOR_BRIDGE ?? "http://127.0.0.1:3846";
 
 // Runs inside the Figma plugin. Keep it self-contained.
@@ -19,6 +21,7 @@ const pluginCode = (c) => `
 const C = ${JSON.stringify(c)};
 const KEYS = new Set(${JSON.stringify(ALL_KEYS)});
 const SEG_KEYS = new Set(${JSON.stringify(Object.keys(SEGMENT_KEYS))});
+const FLAGS = new Set(${JSON.stringify(Object.keys(FLAG_KEYS))});
 const ALIASES = ${JSON.stringify(ALIASES)};
 // Use the configured page; otherwise the first page that has the face frame.
 let page = figma.root.children.find(p => p.name === C.page);
@@ -43,7 +46,8 @@ const parseName = raw => {
 };
 const firstWord = n => n.name.trim().split(/\\s+/)[0];
 const isData = n => (KEYS.has(firstWord(n)) && (n.type === 'TEXT' || n.type === 'ELLIPSE'))
-  || (SEG_KEYS.has(firstWord(n)) && (n.type === 'GROUP' || n.type === 'FRAME'));
+  || (SEG_KEYS.has(firstWord(n)) && (n.type === 'GROUP' || n.type === 'FRAME'))
+  || FLAGS.has(firstWord(n));
 const deg = r => r * 180 / Math.PI;
 const arcOf = (n, fb) => {
   const b = n.absoluteBoundingBox; // full ellipse bounds come from x/y/size, not the arc's visible box
@@ -57,7 +61,7 @@ const arcOf = (n, fb) => {
 const readFace = frame => {
   if (!frame) return null;
   const fb = frame.absoluteBoundingBox;
-  const out = [], data = [], statics = [];
+  const out = [], data = [], statics = [], icons = [];
   const visit = n => {
     if (n.visible === false) return;
     if (!isData(n)) {
@@ -69,6 +73,13 @@ const readFace = frame => {
     const b = n.absoluteBoundingBox;
     const box = { x: b.x - fb.x, y: b.y - fb.y, w: b.width, h: b.height };
     const { key, opts } = parseName(n.name);
+    if (FLAGS.has(key) && n.type !== 'TEXT') {
+      // conditional icon: exported on its own as a small PNG (see exportIcons)
+      const rb = n.absoluteRenderBounds || b;
+      const el = { kind: 'icon', key, opts, box: { x: rb.x - fb.x, y: rb.y - fb.y, w: rb.width, h: rb.height } };
+      out.push(el); icons.push({ el, node: n });
+      return;
+    }
     if (n.type === 'TEXT') {
       if (n.fontName === figma.mixed || n.fontSize === figma.mixed) throw new Error('Text layer "' + n.name + '" mixes fonts/sizes; use one style per layer.');
       const ls = n.letterSpacing === figma.mixed ? { unit: 'PIXELS', value: 0 } : n.letterSpacing;
@@ -94,7 +105,7 @@ const readFace = frame => {
   };
   // Data layers count anywhere in the face (inside \`live\` or not); everything else is baked.
   frame.children.forEach(visit);
-  return { name: frame.name, w: frame.width, h: frame.height, elements: out, data, statics };
+  return { name: frame.name, w: frame.width, h: frame.height, elements: out, data, statics, icons };
 };
 
 const png = async n => figma.base64Encode(await n.exportAsync({ format: 'PNG', constraint: { type: 'SCALE', value: 1 } }));
@@ -103,6 +114,10 @@ const exportBg = async (frame, info, hide = []) => {
   const nodes = [...info.data, ...hide].filter(n => n.visible !== false);
   nodes.forEach(n => (n.visible = false));
   try { return await png(frame); } finally { nodes.forEach(n => (n.visible = true)); }
+};
+const exportIcons = async info => {
+  if (!info) return;
+  for (const { el, node } of info.icons) el.png = await png(node);
 };
 const dupes = page.children.filter(n => n.name === C.face || n.name === C.aod);
 if (new Set(dupes.map(n => n.name)).size !== dupes.length) throw new Error('Two frames share the name "' + C.face + '" or "' + C.aod + '". Rename one.');
@@ -115,13 +130,24 @@ const aod = readFace(aodFrame);
 // Always-on: black pixels are off. A filled \`bg\` frame would light the whole screen, so it's left out.
 const aodBgFrame = aodFrame && aodFrame.children.find(n => n.name === 'bg');
 const aodBgFill = aodBgFrame ? paint(aodBgFrame.fills) : null;
-const aodPng = aodFrame ? await exportBg(aodFrame, aod, aodBgFrame ? [aodBgFrame] : []) : null;
+let aodFrameFill = null;
+// …and so is the frame's own fill (exported transparent; the watch draws it on black).
+let aodPng = null;
+if (aodFrame) {
+  const frameFills = aodFrame.fills;
+  const frameFill = paint(frameFills);
+  aodFrame.fills = [];
+  try { aodPng = await exportBg(aodFrame, aod, aodBgFrame ? [aodBgFrame] : []); } finally { aodFrame.fills = frameFills; }
+  if (!aodBgFill && frameFill && frameFill !== '#000000') aodFrameFill = frameFill;
+}
+await exportIcons(active);
+if (aod !== active) await exportIcons(aod);
 const icon = top(C.icon);
 const strip = f => f && { name: f.name, w: f.w, h: f.h, elements: f.elements, baked: f.statics.length };
 return {
   active: strip(active),
   aod: strip(aod),
-  aodBgFill: aodBgFill && aodBgFill !== '#000000' ? aodBgFill : null,
+  aodBgFill: (aodBgFill && aodBgFill !== '#000000' ? aodBgFill : null) || aodFrameFill,
   bg: { w: face.width, h: face.height, png: bgPng },
   aodBg: aodPng && aod.statics.length ? { png: aodPng } : null,
   icon: icon ? { w: icon.width, h: icon.height, png: await png(icon) } : null,
@@ -177,6 +203,17 @@ async function main() {
   if (data.aodBg) write("resources-round-454x454/drawables/aod.png", data.aodBg.png);
   else if (existsSync(aodPath)) rmSync(aodPath);
   if (data.aodBgFill) console.warn(`  ! aod "bg" fill ${data.aodBgFill} left out: in always-on, lit pixels must stay under ~10%, so the background is black`);
+
+  // conditional icons (todayDone, …) -> their own PNGs
+  const drawDir = "resources-round-454x454/drawables";
+  for (const f of readdirSync(join(root, drawDir))) if (/^flag_.*\.png$/.test(f)) rmSync(join(root, drawDir, f));
+  for (const screen of ["active", "aod"]) {
+    (data[screen]?.elements ?? []).filter((e) => e.kind === "icon").forEach((e, i) => {
+      e.file = `${drawDir}/flag_${screen}_${e.key}_${i}.png`;
+      write(e.file, e.png);
+      delete e.png;
+    });
+  }
 
   const layout = { source: { file: cfg.figma.file, page: cfg.figma.page, pulledAt: new Date().toISOString() }, active: data.active, aod: data.aod };
   writeFileSync(join(root, "design/layout.json"), JSON.stringify(layout, null, 2) + "\n");

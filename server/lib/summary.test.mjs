@@ -12,9 +12,9 @@ test("mondayOf", () => {
 });
 
 test("tomorrowLabel", () => {
-  assert.equal(tomorrowLabel([ev("d", "☀️ Sperti Vit D (5min)", "Workout"), ev("d", "GA Run (6mi)", "Run", 9656.04)]), "6MI GA");
-  assert.equal(tomorrowLabel([ev("d", "Long Run (10mi)", "Run", 16093.4)]), "10MI LONG");
-  assert.equal(tomorrowLabel([ev("d", "Easy Run (5mi)", "Run")]), "5MI EZ");
+  assert.equal(tomorrowLabel([ev("d", "☀️ Sperti Vit D (5min)", "Workout"), ev("d", "GA Run (6mi)", "Run", 9656.04)]), "6mi GA");
+  assert.equal(tomorrowLabel([ev("d", "Long Run (10mi)", "Run", 16093.4)]), "10mi LONG");
+  assert.equal(tomorrowLabel([ev("d", "Easy Run (5mi)", "Run")]), "5mi EZ");
   assert.equal(tomorrowLabel([ev("d", "Climb (easy)", "Workout")]), "CLIMB");
   assert.equal(tomorrowLabel([ev("d", "Single-Leg Accessory (B)", "WeightTraining")]), "LIFT");
   assert.equal(tomorrowLabel([]), "REST");
@@ -35,6 +35,12 @@ test("hrvStatus", () => {
   assert.equal(hrvStatus(series([...base, 74, 75, 73, 76, 74, 75, 74])), "HIGH");
 });
 
+test("today is not done until a run is recorded", () => {
+  const s = buildWatchSummary({ today: "2026-12-16", weekActivities: [act("2026-12-15", "Run", 4866.9), act("2026-12-16", "Ride", 20000)],
+    weekEvents: [ev("2026-12-16", "Endurance Run (6mi)", "Run", 9656.04)], wellness: [] });
+  assert.deepEqual([s.ty, s.td], ["6mi END", 0]);
+});
+
 test("buildWatchSummary", () => {
   const s = buildWatchSummary({
     today: "2026-12-15",
@@ -42,5 +48,5 @@ test("buildWatchSummary", () => {
     weekEvents: [ev("2026-12-15", "GA Run (3mi)", "Run", 4828.02), ev("2026-12-16", "GA Run (6mi)", "Run", 9656.04), ev("2026-12-21", "GA Run (5mi)", "Run", 8046.7)],
     wellness: [{ id: "2026-12-14", hrv: 66, restingHR: 51, atl: 30 }, { id: "2026-12-15", hrv: 58.4, restingHR: 50, atl: 29.04 }],
   });
-  assert.deepEqual(s, { d: "2026-12-15", wk: "3.0/9", tm: "6MI GA", rhr: 50, hrv: 58, hs: "--", atl: 29 });
+  assert.deepEqual(s, { d: "2026-12-15", wk: "3.0/9", ty: "3mi GA", td: 1, tm: "6mi GA", rhr: 50, hrv: 58, hs: "--", atl: 29 });
 });

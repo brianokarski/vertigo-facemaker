@@ -5,7 +5,7 @@ The watch face can show **weekly miles vs plan, tomorrow's workout, resting HR, 
 Intervals.icu and the watch fetches the result through the Garmin Connect app on your phone (about every 30 minutes).
 
 ```json
-{ "d": "2026-12-15", "wk": "3.0/29", "tm": "6MI GA", "rhr": 51, "hrv": 58, "hs": "BAL", "atl": 29 }
+{ "d": "2026-12-15", "wk": "3.0/29", "ty": "3mi GA", "td": 1, "tm": "6mi GA", "rhr": 51, "hrv": 58, "hs": "BAL", "atl": 29 }
 ```
 
 Skip this and the face still works. Those rows just show `--`.
@@ -15,7 +15,9 @@ Skip this and the face still works. Those rows just show `--`.
 | Field | Shows |
 |---|---|
 | `wk` | Run miles Monday → today / planned run miles this week (Mon–Sun), runs only |
-| `tm` | Tomorrow's planned run, e.g. `6MI GA` (distance + tag from the workout name). No run → the other workout (`CLIMB`, `LIFT`), else `REST` |
+| `ty` | Today's planned run, same format as `tm` |
+| `td` | `1` once a run is recorded today (the watch also checks its own activity history, so the check shows right away) |
+| `tm` | Tomorrow's planned run, e.g. `6mi GA` (distance + tag from the workout name). No run → the other workout (`CLIMB`, `LIFT`), else `REST` |
 | `rhr` | Latest resting HR |
 | `hrv` + `hs` | Last night's HRV, and a status: 7-day average vs your previous ~8 weeks → `BAL`, `LOW`, `HIGH` (`--` until there are 14 nights) |
 | `atl` | Intervals.icu Fatigue (ATL) |

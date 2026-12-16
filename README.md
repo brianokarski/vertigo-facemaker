@@ -73,7 +73,7 @@ you already have. Then:
 The frame **`Vertigo / fr965`** (454×454) is the watch face. Edit anything. The rules:
 
 - **Data layers are named after what they show.** Text layers: `time`, `hour`, `minute`, `date`, `weekday`, `month`, `day`,
-  `temp`, `battery`, `steps`, `distance`, `cal`, `hr`, plus the Intervals.icu ones: `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`.
+  `temp`, `battery`, `steps`, `distance`, `cal`, `hr`, plus the Intervals.icu ones: `today`, `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`.
   Full list: [design/KEYS.md](design/KEYS.md).
 - **Everything else is baked** into the background image: labels, illustrations, shapes, icons.
 - **The placeholder text sets the format.** `WEDNESDAY` → full weekday, `OCT. 15` → short month + day, `71º` keeps the `º`,
@@ -84,6 +84,9 @@ The frame **`Vertigo / fr965`** (454×454) is the watch face. Edit anything. The
   `batteryBar`/`stepsBar` becomes a segmented bar; the first segment's color is "on" and the last segment's is "off".
 - **Always-on:** by default the same frame is used, with its `bg` dropped (black). Garmin turns the screen off if always-on uses
   10% or more of the screen's brightness, so keep it dark. You can point `figma.aod` in `watchface.config.json` at a separate frame.
+- **Done check:** a layer named `todayDone` (draw a check mark, or a text layer like `×`) only shows once you've run today. The
+  watch sees your run as soon as you save it. `todayPending` shows while today's planned run isn't done. Pair them with a
+  `today` text layer (today's planned workout from Intervals.icu).
 - Optional **`icon`** frame (65×65) = the app icon.
 
 ### Fonts

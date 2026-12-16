@@ -1,7 +1,7 @@
 // Turns Intervals.icu data into the tiny JSON the watch face reads.
 // Pure functions (tested in summary.test.mjs); api/watch.mjs does the fetching.
 //
-// { d: "2026-12-15", wk: "3.0/29", tm: "6MI GA", rhr: 51, hrv: 58, hs: "BAL", atl: 29 }
+// { d: "2026-12-15", wk: "3.0/29", ty: "3mi GA", td: 1, tm: "6mi GA", rhr: 51, hrv: 58, hs: "BAL", atl: 29 }
 
 const METERS_PER_MILE = 1609.344;
 const RUN_TYPES = new Set(["Run", "TrailRun", "VirtualRun", "TreadmillRun"]);
@@ -62,14 +62,15 @@ function tagFor(name) {
 // Calendar entries that aren't really workouts. Edit to taste.
 const IGNORE = /sperti|vit d|lamp/i;
 
-/** "6MI GA". Runs win; otherwise the first other workout ("CLIMB", "LIFT"); else "REST". */
-export function tomorrowLabel(events) {
+/** "6mi GA". Runs win; otherwise the first other workout ("CLIMB", "LIFT"); else "REST".
+ * Lowercase "mi" on purpose: an ALL CAPS placeholder on the watch face uppercases it. */
+export function workoutLabel(events) {
   const workouts = events.filter((e) => (e.category ?? "WORKOUT") === "WORKOUT");
   const run = workouts.find((e) => isRun(e.type));
   if (run) {
     const mi = plannedMiles(run);
     const half = Math.round(mi * 2) / 2;
-    const dist = mi > 0 ? `${Number.isInteger(half) ? half : half.toFixed(1)}MI` : "";
+    const dist = mi > 0 ? `${Number.isInteger(half) ? half : half.toFixed(1)}mi` : "";
     return [dist, tagFor(run.name ?? "")].filter(Boolean).join(" ").slice(0, 10) || "RUN";
   }
   const other = workouts.find((e) => !IGNORE.test(e.name ?? ""));
@@ -77,6 +78,11 @@ export function tomorrowLabel(events) {
   if (other.type === "WeightTraining") return "LIFT";
   return firstWord(other.name ?? "").slice(0, 10) || "XT";
 }
+
+export const tomorrowLabel = workoutLabel;
+
+/** True if a run was recorded on `day` (YYYY-MM-DD). */
+export const ranOn = (activities, day) => activities.some((a) => isRun(a.type) && a.start_date_local.slice(0, 10) === day);
 
 /** "3.0/29": run miles done this week / planned run miles this week. */
 export function weeklyLabel(activities, weekEvents) {
@@ -122,7 +128,9 @@ export function buildWatchSummary({ today, weekActivities, weekEvents, wellness 
   return {
     d: today,
     wk: weeklyLabel(weekActivities, weekEvents.filter((e) => e.start_date_local.slice(0, 10) <= weekEnd)),
-    tm: tomorrowLabel(weekEvents.filter((e) => e.start_date_local.slice(0, 10) === tomorrow)),
+    ty: workoutLabel(weekEvents.filter((e) => e.start_date_local.slice(0, 10) === today)),
+    td: ranOn(weekActivities, today) ? 1 : 0,
+    tm: workoutLabel(weekEvents.filter((e) => e.start_date_local.slice(0, 10) === tomorrow)),
     rhr: latest("restingHR"),
     hrv: typeof day?.hrv === "number" ? Math.round(day.hrv) : null,
     hs: hrvStatus(wellness),

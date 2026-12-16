@@ -79,11 +79,19 @@ def draw_segments(img, el):
         d.arc(box, g["a1"], g["a2"], fill=hex_rgb(color), width=w)
 
 
+FLAGS = {"todayDone": True, "todayPending": False}  # placeholder preview: show the "done" state; --live uses real data
+
+
 def render(elements, bg):
     img = bg.copy() if bg else Image.new("RGBA", (454, 454), (0, 0, 0, 255))
     fonts = {}
     for el in elements:
-        if el["kind"] == "text":
+        if el.get("when") and not FLAGS.get(el["when"], False):
+            continue
+        if el["kind"] == "icon":
+            ic = Image.open(os.path.join(ROOT, el["file"])).convert("RGBA")
+            img.alpha_composite(ic, (el["x"], el["y"]))
+        elif el["kind"] == "text":
             fonts.setdefault(el["font"], load_fnt(el["font"]))
             draw_text(img, el, fonts[el["font"]])
         elif el["kind"] == "segments":
@@ -111,7 +119,10 @@ def live_values():
         return {}
     s = lambda v: "--" if v is None else str(v)
     print(f"  live data: {json.dumps(d)}")
-    return {"weeklyMi": s(d.get("wk")), "tomorrow": s(d.get("tm")), "restingHr": s(d.get("rhr")),
+    ty = s(d.get("ty"))
+    FLAGS["todayDone"] = d.get("td") == 1
+    FLAGS["todayPending"] = ty not in ("--", "REST") and d.get("td") != 1
+    return {"today": ty, "weeklyMi": s(d.get("wk")), "tomorrow": s(d.get("tm")), "restingHr": s(d.get("rhr")),
             "load": s(d.get("atl")), "hrv": "--" if d.get("hrv") is None else f"{d['hrv']}/{d.get('hs', '--')}"}
 
 
@@ -121,7 +132,7 @@ def main():
         values = live_values()
         for screen in resolved.values():
             for el in screen:
-                if el.get("key") in values:
+                if el.get("key") in values and el["kind"] == "text":
                     el["sample"] = el["pre"] + values[el["key"]] + el["suf"]
     bg = Image.open(os.path.join(ROOT, "resources-round-454x454/drawables/background.png")).convert("RGBA")
     active = render(resolved["active"], bg)

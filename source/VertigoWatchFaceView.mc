@@ -7,6 +7,7 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.UserProfile;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
@@ -20,6 +21,9 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
     private var _active as Array<Dictionary> = [] as Array<Dictionary>;
     private var _aod as Array<Dictionary> = [] as Array<Dictionary>;
     private var _fonts as Dictionary = {};
+    private var _bitmaps as Dictionary = {};
+    private var _ranAt as Number = 0; // when _ran was last checked (epoch seconds)
+    private var _ran as Boolean = false; // a run was recorded today (watch activity history)
     private var _sleeping as Boolean = false;
     private var _train as Dictionary? = null; // from vertigorunning.com/api/watch, via TrainingService
 
@@ -63,7 +67,12 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
     private function drawElements(dc as Dc, els as Array<Dictionary>, dx as Number, dy as Number) as Void {
         for (var i = 0; i < els.size(); i++) {
             var el = els[i];
-            if (el[:kind] == :arc) {
+            if (el[:when] != null && !flagOn(el[:when])) {
+                continue;
+            }
+            if (el[:kind] == :icon) {
+                dc.drawBitmap((el[:x] as Number) + dx, (el[:y] as Number) + dy, bitmapFor(el[:bmp]));
+            } else if (el[:kind] == :arc) {
                 drawArc(dc, el, dx, dy);
             } else if (el[:kind] == :segs) {
                 drawSegments(dc, el, dx, dy);
@@ -73,6 +82,58 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
                 dc.drawText((el[:x] as Number) + dx, (el[:y] as Number) + dy, fontFor(el[:font]), text, el[:just] as Number);
             }
         }
+    }
+
+    private function bitmapFor(id) as BitmapResource {
+        var b = _bitmaps[id];
+        if (b == null) {
+            b = WatchUi.loadResource(id);
+            _bitmaps[id] = b;
+        }
+        return b as BitmapResource;
+    }
+
+    // Conditional layers (todayDone / todayPending in Figma)
+    private function flagOn(flag) as Boolean {
+        if (flag == :todayDone) {
+            return ranToday();
+        } else if (flag == :todayPending) {
+            var t = todayWorkout();
+            return !t.equals("--") && !t.equals("REST") && !ranToday();
+        }
+        return false;
+    }
+
+    // Ran today? The watch's own activity history (instant, right after you save a run), or the
+    // website (Intervals.icu) as a backup. Checked at most every 2 minutes.
+    private function ranToday() as Boolean {
+        if (_train != null && todayStr().equals(_train["d"]) && _train["td"] == 1) {
+            return true;
+        }
+        var now = Time.now().value();
+        if (now - _ranAt < 120) {
+            return _ran;
+        }
+        _ranAt = now;
+        _ran = false;
+        if (UserProfile has :getUserActivityHistory) {
+            var midnight = Time.today().value();
+            var it = UserProfile.getUserActivityHistory();
+            var a = it.next();
+            while (a != null) {
+                if (a.type == Activity.SPORT_RUNNING && a.startTime != null && a.startTime.value() >= midnight) {
+                    _ran = true;
+                    break;
+                }
+                a = it.next();
+            }
+        }
+        return _ran;
+    }
+
+    // Today's planned workout from the website, only if that data is from today
+    private function todayWorkout() as String {
+        return (_train != null && todayStr().equals(_train["d"])) ? train("ty") : "--";
     }
 
     private function fontFor(id) as FontResource {
@@ -221,6 +282,11 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
             }
             return settings.is24Hour ? "" : (c.hour < 12 ? "AM" : "PM");
         }
+        if (key == :flag) {
+            return ""; // flag text layers draw their placeholder (in :pre) as-is
+        } else if (key == :today) {
+            return todayWorkout();
+        }
         if (key == :weeklyMi) {
             return train("wk");
         } else if (key == :tomorrow) {
@@ -294,6 +360,7 @@ class VertigoWatchFaceView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _sleeping = false;
+        _ranAt = 0; // re-check activity history when you look at the watch
         _aodBg = null;
         WatchUi.requestUpdate();
     }

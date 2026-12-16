@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { TEXT_KEYS, ARC_KEYS, ALIASES, SEGMENT_KEYS } from "./keys.mjs";
+import { TEXT_KEYS, ARC_KEYS, ALIASES, SEGMENT_KEYS, FLAG_KEYS } from "./keys.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(readFileSync(join(root, "watchface.config.json"), "utf8"));
@@ -55,7 +55,13 @@ for (const [screen, els] of Object.entries(screens)) {
       if (SEGMENT_KEYS[key]) usable[screen].push({ ...el, key });
       continue;
     }
-    const def = TEXT_KEYS[key];
+    if (el.kind === "icon") {
+      if (FLAG_KEYS[key] && el.file) usable[screen].push({ ...el, key, when: key });
+      continue;
+    }
+    // a flag text layer ("×", "DONE"): its placeholder is drawn as-is, only when the flag is on
+    const flag = FLAG_KEYS[key] ? key : null;
+    const def = flag ? { kind: "flag", chars: "" } : TEXT_KEYS[key];
     if (!def) continue;
     let fontKey = `${el.family} / ${el.style}`;
     let file = cfg.fonts[fontKey];
@@ -71,7 +77,7 @@ for (const [screen, els] of Object.entries(screens)) {
     if (!fonts.has(spec)) fonts.set(spec, { file, size: Math.round(el.size), letterSpacing: el.letterSpacing, chars: new Set(), slug: (fontKey.startsWith("fallback") ? `${file.split("/").pop().split(/[-.]/)[0]}${Math.round(el.size)}` : `${el.family.replace(/^ABC /, "")}${el.style}${Math.round(el.size)}`).replace(/[^A-Za-z0-9]/g, "") });
     if (!Number.isInteger(el.size)) warn(`"${el.key}" font size ${el.size} rounded to ${Math.round(el.size)}; use whole sizes in Figma`);
     const f = fonts.get(spec);
-    let pre = "", suf = "", fmt = null;
+    let pre = flag ? el.sample : "", suf = "", fmt = null;
     if (def.kind === "number") {
       const m = el.sample.match(/^(\D*?)(-?\d[\d.,:]*)(.*)$/s);
       if (m) { pre = m[1]; suf = m[3]; }
@@ -82,7 +88,7 @@ for (const [screen, els] of Object.entries(screens)) {
     const caseMode = el.textCase === "UPPER" || (letters && letters === letters.toUpperCase()) ? "upper"
       : el.textCase === "LOWER" || (letters && letters === letters.toLowerCase()) ? "lower" : "";
     for (const c of def.chars + "-" + pre + suf + el.sample) f.chars.add(c);
-    usable[screen].push({ ...el, key, spec, pre, suf, fmt, caseMode });
+    usable[screen].push({ ...el, key: flag ? "flag" : key, when: flag, spec, pre, suf, fmt, caseMode: flag ? "" : caseMode });
   }
 }
 
@@ -114,8 +120,16 @@ if (fonts.size) {
 // ---- Layout.mc ------------------------------------------------------------------------------
 const JUST = { LEFT: "Graphics.TEXT_JUSTIFY_LEFT", CENTER: "Graphics.TEXT_JUSTIFY_CENTER", RIGHT: "Graphics.TEXT_JUSTIFY_RIGHT", JUSTIFIED: "Graphics.TEXT_JUSTIFY_CENTER" };
 const resolved = { active: [], aod: [] };
+const icons = [];
 const gdeg = (a) => Math.round(((-a % 360) + 360) % 360); // Figma: clockwise from 3 o'clock; Garmin: counter-clockwise
 function entry(el, screen) {
+  if (el.kind === "icon") {
+    const id = "Flag_" + el.file.split("/").pop().replace(/^flag_|\.png$/g, "");
+    icons.push({ id, file: el.file.split("/").pop() });
+    const x = Math.round(el.box.x), y = Math.round(el.box.y);
+    resolved[screen].push({ kind: "icon", when: el.when, x, y, file: el.file });
+    return `{:kind=>:icon, :when=>:${el.when}, :x=>${x}, :y=>${y}, :bmp=>Rez.Drawables.${id}}`;
+  }
   if (el.kind === "segments") {
     const segs = el.segs.map((g) => ({ x: Math.round(g.cx), y: Math.round(g.cy), r: Math.round(g.r), w: Math.max(1, Math.round(g.width)), g1: gdeg(g.a1), g2: gdeg(g.a2), a1: g.a1, a2: g.a2 }));
     resolved[screen].push({ kind: "segments", key: el.key, on: el.on, off: el.off, placeholderOn: el.placeholderOn, segs });
@@ -135,19 +149,20 @@ function entry(el, screen) {
   const y = Math.round(el.box.y + (el.box.h - m.hheaLineHeight) / 2 + m.ascent - m.base);
   const x = Math.round(el.align === "LEFT" ? el.box.x : el.align === "RIGHT" ? el.box.x + el.box.w : el.box.x + el.box.w / 2);
   if (Math.abs(el.box.h - m.hheaLineHeight) > 1.5) warn(`"${el.key}" has a fixed line height in Figma (${el.box.h}px vs auto ${m.hheaLineHeight.toFixed(1)}px); positioned by its center`);
-  resolved[screen].push({ kind: "text", key: el.key, sample: el.sample, x, y, font: f.id, just: el.align, color: el.color, pre: el.pre, suf: el.suf, fmt: el.fmt, case: el.caseMode });
+  resolved[screen].push({ kind: "text", key: el.key, when: el.when ?? undefined, sample: el.sample, x, y, font: f.id, just: el.align, color: el.color, pre: el.pre, suf: el.suf, fmt: el.fmt, case: el.caseMode });
   const extra = el.fmt ? `, :fmt=>${fmtCode(el.fmt)}` : `, :pre=>${str(el.pre)}, :suf=>${str(el.suf)}`;
-  return `{:kind=>:text, :key=>:${el.key}, :x=>${x}, :y=>${y}, :font=>Rez.Fonts.${f.id}, :just=>${JUST[el.align] ?? JUST.CENTER}, :color=>${hexNum(el.color)}, :case=>${el.caseMode ? ":" + el.caseMode : "null"}${extra}}`;
+  const when = el.when ? `, :when=>:${el.when}` : "";
+  return `{:kind=>:text, :key=>:${el.key}, :x=>${x}, :y=>${y}, :font=>Rez.Fonts.${f.id}, :just=>${JUST[el.align] ?? JUST.CENTER}, :color=>${hexNum(el.color)}, :case=>${el.caseMode ? ":" + el.caseMode : "null"}${extra}${when}}`;
 }
 const fn = (name, els, note) => {
   const entries = els.map((e) => entry(e, name));
   return `    // ${note}\n    function ${name}() as Array<Dictionary> {\n        return [\n${entries.map((e) => "            " + e).join(",\n")}${entries.length ? "\n" : ""}        ] as Array<Dictionary>;\n    }`;
 };
-const usesWeb = [...usable.active, ...usable.aod].some((e) => TEXT_KEYS[e.key]?.source === "web");
-// Drawables: background always; aod.png only if the aod frame has baked (non-data) layers.
+// Drawables: background always; aod.png only if the aod frame has baked (non-data) layers; flag icons.
 const drawDir = join(root, "resources-round-454x454/drawables");
 const hasAodBg = existsSync(join(drawDir, "aod.png"));
-writeFileSync(join(drawDir, "drawables.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by scripts/gen.mjs (images exported by scripts/pull-figma.mjs). Do not edit. -->\n<drawables>\n    <bitmap id="Background" filename="background.png" />\n${hasAodBg ? '    <bitmap id="AodBackground" filename="aod.png" />\n' : ""}</drawables>\n`);
+const usesWeb = [...usable.active, ...usable.aod].some((e) => TEXT_KEYS[e.key]?.source === "web" || e.when);
+
 const mc = `// Generated by scripts/gen.mjs from Figma "${layout.source.file}" > "${layout.source.page}" (${layout.source.pulledAt}).
 // Do not edit by hand: change the design in Figma and run \`npm run sync\`.
 import Toybox.Graphics;
@@ -169,6 +184,7 @@ ${fn("aod", usable.aod, layout.aod ? `"${cfg.figma.aod}" (always-on / low power$
 }
 `;
 writeFileSync(join(root, "source/Layout.mc"), mc);
+writeFileSync(join(drawDir, "drawables.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by scripts/gen.mjs (images exported by scripts/pull-figma.mjs). Do not edit. -->\n<drawables>\n    <bitmap id="Background" filename="background.png" />\n${hasAodBg ? '    <bitmap id="AodBackground" filename="aod.png" />\n' : ""}${icons.map((i) => `    <bitmap id="${i.id}" filename="${i.file}" />\n`).join("")}</drawables>\n`);
 writeFileSync(join(root, "design/layout.resolved.json"), JSON.stringify(resolved, null, 2) + "\n");
 console.log(`  wrote source/Layout.mc (${usable.active.length} active, ${usable.aod.length} aod${usesWeb ? ", uses web data" : ""})`);
 
@@ -176,5 +192,6 @@ console.log(`  wrote source/Layout.mc (${usable.active.length} active, ${usable.
 const table = ["| Layer name | Type | Shows | From |", "| --- | --- | --- | --- |",
   ...Object.entries(TEXT_KEYS).map(([k, d]) => `| \`${k}\` | text | ${d.desc} | ${d.source === "web" ? "vertigorunning.com" : "watch"} |`),
   ...Object.entries(ARC_KEYS).map(([k, d]) => `| \`${k}\` | ellipse (stroke) | progress arc: ${d} | watch |`),
+  ...Object.entries(FLAG_KEYS).map(([k, d]) => `| \`${k}\` | any layer (text, vector, group) | ${d} | watch + vertigorunning.com |`),
   ...Object.entries(SEGMENT_KEYS).map(([k, d]) => `| \`${k}\` | group of ellipse arcs | segmented gauge: ${d}. Segments fill clockwise; first segment's color = on, last = off | watch |`)].join("\n");
 writeFileSync(join(root, "design/KEYS.md"), `# Live layer names\n\nGenerated by scripts/gen.mjs. Inside the \`live\` frame, a text or ellipse layer named with one of these keys is redrawn with live data. Every other layer is baked into the background image. Aliases: ${Object.entries(ALIASES).map(([a, k]) => `\`${a}\`→\`${k}\``).join(", ")}.\n\n${table}\n`);

@@ -76,6 +76,10 @@ npm run test:server
 - **Always-on** (`figma.aod`): currently the same frame as the face. Its `bg` child frame is dropped (black) and the rest is baked
   into `aod.png`. Garmin blanks always-on screens using ≥ 10% of screen luminance; `npm run preview` prints it. Content shifts a
   few px each minute for burn-in.
+- **Flag layers** `todayDone` / `todayPending` (any layer type) are drawn only when true. Text layers draw their placeholder
+  (e.g. `×`); anything else (a vector check, a group) is exported as its own PNG (`drawables/flag_*.png`). `todayDone` = a run was
+  recorded today: the watch checks its own activity history (`UserProfile.getUserActivityHistory`, instant) or the server's `td`.
+  `todayPending` = today has a planned run (`ty`) that isn't done.
 - Optional frame **`icon`** (65×65) = launcher icon.
 - Frame names must be unique on the page (the sync refuses duplicates). Rename old versions, e.g. `Vertigo / fr965 / grey`.
 
@@ -91,9 +95,10 @@ Generator rules:
 - **Watch (live):** time, date, battery, steps, calories, distance, heart rate, temperature. Garmin also exposes complications
   (Body Battery, sleep score, recovery time, stress, VO2 max, weekly run distance…) that could be added as keys.
   **HRV and today's resting HR are not available to third-party watch faces**; `UserProfile` only has the configured resting HR and a 7-day average.
-- **Intervals.icu (via `server/`):** `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`. Logic: `server/lib/summary.mjs` (tested).
+- **Intervals.icu (via `server/`):** `today`, `weeklyMi`, `tomorrow`, `restingHr`, `hrv`, `load`. Logic: `server/lib/summary.mjs` (tested).
   The watch's `source/TrainingService.mc` fetches `WATCH_URL` in the background every `web.refreshMinutes` (min 5) through the Garmin
-  Connect phone app and stores it in `Application.Storage["train"]`. `tomorrow` shows `--` if the stored data isn't from today.
+  Connect phone app and stores it in `Application.Storage["train"]`. `today`/`tomorrow` show `--` if the stored data isn't from today. Workout labels use lowercase `mi` (`6mi GA`); an ALL CAPS
+  placeholder uppercases them.
   Sideloaded apps can't use phone-side settings, which is why the URL and token are compiled in (`source/Secrets.mc`).
 
 ## Code map
@@ -115,6 +120,8 @@ Generator rules:
 - In Figma's Plugin API, ABC Walter's family is `"ABC Walter"` and style `"Neue Extrafett"`.
 - Simulator screenshot (macOS): get the window id via `CGWindowListCopyWindowInfo` (Swift), then `screencapture -l <id>`.
   The display mode menu is under Settings → Display Mode.
+- Test another frame without renaming: `FIGMA_FILE="File" FIGMA_FACE="Frame / name" npm run sync` (then re-sync normally).
+- Simulator: Simulation → Background Events → OK fires the training fetch immediately.
 - Homebrew `openjdk` is keg-only; `scripts/ciq.sh` adds it to PATH.
 
 ## Original author's setup (Brian)

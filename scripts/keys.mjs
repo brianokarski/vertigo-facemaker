@@ -24,7 +24,8 @@ export const TEXT_KEYS = {
   cal:       { kind: "number", chars: DIGITS + ",", source: "watch", desc: "420" },
   hr:        { kind: "number", chars: DIGITS, source: "watch", desc: "62 (current heart rate)" },
   weeklyMi:  { kind: "text",   chars: DIGITS + "./-", source: "web", desc: "3.0/29: run miles Mon–today / planned run miles this week" },
-  tomorrow:  { kind: "text",   chars: UPPER + DIGITS + " .-", source: "web", desc: "6MI GA: tomorrow's planned workout (REST if none)" },
+  today:     { kind: "text",   chars: LETTERS + DIGITS + " .-", source: "web", desc: "6mi GA: today's planned workout (REST if none). ALL CAPS placeholder → 6MI GA" },
+  tomorrow:  { kind: "text",   chars: LETTERS + DIGITS + " .-", source: "web", desc: "6mi EZ: tomorrow's planned workout (REST if none). ALL CAPS placeholder → 6MI EZ" },
   restingHr: { kind: "number", chars: DIGITS + "-", source: "web", desc: "51" },
   hrv:       { kind: "text",   chars: DIGITS + "/-BALOWHIG", source: "web", desc: "58/BAL: last night's HRV / status (BAL, LOW, HIGH)" },
   load:      { kind: "number", chars: DIGITS + "-", source: "web", desc: "29: Intervals.icu fatigue (ATL)" },
@@ -39,9 +40,16 @@ export const ARC_KEYS = { stepsRing: "steps / step goal", batteryRing: "battery 
 // (clockwise); the first segment's color is "on", the last one's is "off".
 export const SEGMENT_KEYS = { batteryBar: "battery %", stepsBar: "steps / step goal" };
 
+// Layers shown only when something is true. Any layer type: a text layer ("×", "DONE") is drawn in its font,
+// anything else (a vector check mark, a group) is exported as a small image.
+export const FLAG_KEYS = {
+  todayDone: "shown once you've run today (from the watch's own activity history, instantly)",
+  todayPending: "shown while today has a planned run that isn't done yet",
+};
+
 export const keyOf = (name) => {
   const k = String(name).trim().split(/\s+/)[0];
   return ALIASES[k] ?? k;
 };
-export const isDataKey = (name) => { const k = keyOf(name); return k in TEXT_KEYS || k in ARC_KEYS || k in SEGMENT_KEYS; };
+export const isDataKey = (name) => { const k = keyOf(name); return k in TEXT_KEYS || k in ARC_KEYS || k in SEGMENT_KEYS || k in FLAG_KEYS; };
 export const ALL_KEYS = [...Object.keys(TEXT_KEYS), ...Object.keys(ARC_KEYS), ...Object.keys(ALIASES)];
