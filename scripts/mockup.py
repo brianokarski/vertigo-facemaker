@@ -69,6 +69,12 @@ def black_device():
                         nxt.append((nx, ny))
         frontier = nxt
     dev.putalpha(dev.getchannel("A").filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)))
+    # half-transparent edge pixels still carry the old white background: make them dark like the case
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = out[x, y]
+            if 0 < a < 250 and (x - cx) ** 2 + (y - cy) ** 2 > 290 ** 2:
+                out[x, y] = (min(r, 30), min(g, 30), min(b, 31), a)
     for y in range(h):
         for x in range(w):
             r, g, b, al = out[x, y]
