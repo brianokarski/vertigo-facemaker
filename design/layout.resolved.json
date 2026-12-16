@@ -150,11 +150,19 @@
       "case": ""
     },
     {
-      "kind": "icon",
+      "kind": "text",
+      "key": "flag",
       "when": "todayDone",
-      "x": 154,
-      "y": 221,
-      "file": "resources-round-454x454/drawables/flag_active_todayDone_0.png"
+      "sample": "×",
+      "x": 148,
+      "y": 212,
+      "font": "F0_SimonMonoMedium28",
+      "just": "LEFT",
+      "color": "#f09360",
+      "pre": "×",
+      "suf": "",
+      "fmt": null,
+      "case": ""
     },
     {
       "kind": "text",
@@ -364,11 +372,19 @@
       "case": ""
     },
     {
-      "kind": "icon",
+      "kind": "text",
+      "key": "flag",
       "when": "todayDone",
-      "x": 154,
-      "y": 221,
-      "file": "resources-round-454x454/drawables/flag_aod_todayDone_0.png"
+      "sample": "×",
+      "x": 148,
+      "y": 212,
+      "font": "F0_SimonMonoMedium28",
+      "just": "LEFT",
+      "color": "#f09360",
+      "pre": "×",
+      "suf": "",
+      "fmt": null,
+      "case": ""
     },
     {
       "kind": "text",

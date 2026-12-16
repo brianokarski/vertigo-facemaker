@@ -2,7 +2,7 @@
   "source": {
     "file": "Vertigo Watchface",
     "page": "Vertigo Facemaker",
-    "pulledAt": "2026-12-16T17:23:36.360Z"
+    "pulledAt": "2026-12-16T17:31:15.215Z"
   },
   "active": {
     "name": "Vertigo / fr965",
@@ -185,16 +185,23 @@
         "sample": "6mi END"
       },
       {
-        "kind": "icon",
+        "kind": "text",
         "key": "todayDone",
         "opts": {},
         "box": {
-          "x": 154.17156982421875,
-          "y": 221.1866455078125,
-          "w": 25.641845703125,
-          "h": 21.795654296875
+          "x": 148,
+          "y": 212,
+          "w": 20,
+          "h": 37
         },
-        "file": "resources-round-454x454/drawables/flag_active_todayDone_0.png"
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "LEFT",
+        "textCase": "ORIGINAL",
+        "color": "#f09360",
+        "sample": "×"
       },
       {
         "kind": "text",
@@ -456,16 +463,23 @@
         "sample": "6mi END"
       },
       {
-        "kind": "icon",
+        "kind": "text",
         "key": "todayDone",
         "opts": {},
         "box": {
-          "x": 154.17156982421875,
-          "y": 221.1866455078125,
-          "w": 25.641845703125,
-          "h": 21.795654296875
+          "x": 148,
+          "y": 212,
+          "w": 20,
+          "h": 37
         },
-        "file": "resources-round-454x454/drawables/flag_aod_todayDone_0.png"
+        "family": "ABC Simon Mono",
+        "style": "Medium",
+        "size": 28,
+        "letterSpacing": 0,
+        "align": "LEFT",
+        "textCase": "ORIGINAL",
+        "color": "#f09360",
+        "sample": "×"
       },
       {
         "kind": "text",

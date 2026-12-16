@@ -3,6 +3,4 @@
 <drawables>
     <bitmap id="Background" filename="background.png" />
     <bitmap id="AodBackground" filename="aod.png" />
-    <bitmap id="Flag_active_todayDone_0" filename="flag_active_todayDone_0.png" />
-    <bitmap id="Flag_aod_todayDone_0" filename="flag_aod_todayDone_0.png" />
 </drawables>
