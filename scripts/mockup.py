@@ -68,13 +68,8 @@ def black_device():
                         gone.add((nx, ny))
                         nxt.append((nx, ny))
         frontier = nxt
-    dev.putalpha(dev.getchannel("A").filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)))
-    # half-transparent edge pixels still carry the old white background: make them dark like the case
-    for y in range(h):
-        for x in range(w):
-            r, g, b, a = out[x, y]
-            if 0 < a < 250 and (x - cx) ** 2 + (y - cy) ** 2 > 290 ** 2:
-                out[x, y] = (min(r, 30), min(g, 30), min(b, 31), a)
+    # hard mask of what's watch (1) vs background/screen hole (0); smoothed later at the final size
+    keep = dev.getchannel("A").point(lambda v: 255 if v > 0 else 0)
     for y in range(h):
         for x in range(w):
             r, g, b, al = out[x, y]
@@ -90,15 +85,50 @@ def black_device():
             else:
                 continue
             out[x, y] = (c, c, int(c * 1.03), al)
-    return dev
+    return dev, keep
+
+
+def smooth_cutout(dev, keep, size, smooth=1.0, inset=0.35):
+    """Resize the device to `size` with a precise, smooth edge.
+
+    The hard pixel mask is traced at 4x the final size, blurred by `smooth` source pixels to round off
+    the pixel stair-steps, thresholded into a crisp outline pulled in by `inset` source pixels (drops
+    the last traces of the old white background), then box-filtered down so the edge is anti-aliased
+    by exact coverage. Edge colors come from the watch body just inside the outline, never from the
+    old background.
+    """
+    import numpy as np
+
+    W, H = dev.size
+    S = size[0] / W
+    k = 4
+    hi = keep.resize((size[0] * k, size[1] * k), Image.BICUBIC)
+    hi = hi.filter(ImageFilter.GaussianBlur(smooth * S * k))
+    # threshold above 50% = move the outline inward by ~inset px (blur profile is ~linear near the edge)
+    thr = int(128 + min(110, inset * 255 / (2.5 * smooth)))
+    hi = hi.point(lambda v: 255 if v >= thr else 0)
+    alpha = hi.resize(size, Image.BOX)
+
+    # colors: bleed the body 3px past the outline (normalized blur of the eroded interior)
+    inner = np.asarray(keep.filter(ImageFilter.MinFilter(5)), dtype=np.float32) / 255
+    rgb = np.asarray(dev.convert("RGB"), dtype=np.float32)
+    def blur(a, r):
+        im = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), "L")
+        return np.asarray(im.filter(ImageFilter.GaussianBlur(r)), dtype=np.float32)
+    wsum = blur(inner * 255, 3) / 255
+    bled = np.stack([blur(rgb[..., c] * inner, 3) for c in range(3)], -1) / np.maximum(wsum, 1e-4)[..., None]
+    out = np.where(inner[..., None] > 0.99, rgb, bled)
+    col = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB").resize(size, Image.LANCZOS)
+    col.putalpha(alpha)
+    return col
 
 
 def make_watch(face_path, S):
     """Recolored device at scale S with the face in the screen (face resized straight to its final size)."""
-    dev = black_device()
+    dev, keep = black_device()
     sx, sy, ss = SCREEN
     size = (int(dev.width * S), int(dev.height * S))
-    dev = dev.resize(size, Image.LANCZOS)
+    dev = smooth_cutout(dev, keep, size)
     fs = int(ss * S)
     face = Image.open(face_path).convert("RGBA").resize((fs, fs), Image.LANCZOS)
     mask = Image.new("L", (fs * 4, fs * 4), 0)

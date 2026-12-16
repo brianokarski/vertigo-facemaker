@@ -29,7 +29,7 @@ if [[ ! -x .venv/bin/python ]]; then
   python3 -m venv .venv
   xattr -w com.dropbox.ignored 1 .venv 2>/dev/null || true
 fi
-.venv/bin/python -m pip install -q --disable-pip-version-check pillow fonttools && echo "✓ .venv"
+.venv/bin/python -m pip install -q --disable-pip-version-check pillow fonttools numpy && echo "✓ .venv"
 
 say "Connect IQ SDK"
 if ls -d "$CIQ_HOME"/Sdks/*/bin/monkeyc >/dev/null 2>&1; then
