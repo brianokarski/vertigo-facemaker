@@ -47,10 +47,27 @@ def black_device():
     for corner in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         ImageDraw.floodfill(rgb, corner, (255, 0, 255), thresh=40)
     px, out = rgb.load(), dev.load()
+    gone = set()
     for y in range(h):
         for x in range(w):
             if px[x, y] == (255, 0, 255):
                 out[x, y] = (0, 0, 0, 0)
+                gone.add((x, y))
+    # Pockets of white the corner fill can't reach (where the case meets the strap): keep removing
+    # light pixels that touch removed background, but stay clear of the bezel's white markings.
+    cx, cy = SCREEN[0] + SCREEN[2] / 2, SCREEN[1] + SCREEN[2] / 2
+    frontier = list(gone)
+    while frontier:
+        nxt = []
+        for x, y in frontier:
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1), (x + 1, y + 1), (x - 1, y - 1), (x + 1, y - 1), (x - 1, y + 1)):
+                if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in gone:
+                    r, g, b, a = out[nx, ny]
+                    if a and min(r, g, b) > 150 and (nx - cx) ** 2 + (ny - cy) ** 2 > 300 ** 2:
+                        out[nx, ny] = (0, 0, 0, 0)
+                        gone.add((nx, ny))
+                        nxt.append((nx, ny))
+        frontier = nxt
     dev.putalpha(dev.getchannel("A").filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)))
     for y in range(h):
         for x in range(w):
