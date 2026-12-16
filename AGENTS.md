@@ -60,7 +60,8 @@ npm run secret   # .env -> source/Secrets.mc (watch URL + token)
 npm run doctor   # check Java / SDK / device / signing key
 npm run build    # bin/vertigowatchface.prg
 npm run sim      # build + Garmin simulator
-npm run mockup FACE.png BG.jpg OUT.jpg   # all-black 965 hero image (needs the fr965 device files)
+npm run mockup:hero   # design/mockup.jpg: all-black 965 + design/face-export.png over design/mockup-bg.jpg + design/mountain-art.png
+                      # (refresh face-export.png by exporting the face frame from Figma at 2x; options: scripts/mockup.py --help-ish header)
 npm run test:server
 ```
 

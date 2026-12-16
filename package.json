@@ -16,6 +16,7 @@
     "sim": "bash scripts/ciq.sh sim",
     "secret": "node scripts/secret.mjs",
     "mockup": ".venv/bin/python scripts/mockup.py",
-    "test:server": "node --test server/lib/summary.test.mjs"
+    "test:server": "node --test server/lib/summary.test.mjs",
+    "mockup:hero": ".venv/bin/python scripts/mockup.py design/face-export.png design/mockup.jpg --photo design/mockup-bg.jpg --art design/mountain-art.png --art-height 1.3 --art-y 0.55"
   }
 }
