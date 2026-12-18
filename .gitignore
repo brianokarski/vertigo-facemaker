@@ -20,3 +20,4 @@ resources/fonts/
 
 # variant builds: fonts made from commercial typefaces
 variants/*/resources/fonts/
+__pycache__/
